@@ -1,0 +1,90 @@
+RULES:
+- No deploy, no Vercel mention.
+- Touch ONLY: shared/i18n.ts
+- No new dependencies.
+- Output ONLY the full changed file + REPORT.
+
+GOAL:
+Prepare complete i18n key structure for FR/EN/DE across the app (public + sell + admin).
+Do NOT change any UI files yet.
+
+TASKS:
+1) In shared/i18n.ts, ensure dictionary contains these key groups with FR/EN/DE translations:
+   - nav.home
+   - nav.startEvaluation
+   - nav.admin
+   - nav.backToSite
+
+   - home.title
+   - home.subtitle
+   - home.cta
+   - home.trustLine
+
+   - sell.title
+   - sell.subtitle
+   - sell.confidentiality
+   - sell.upload.title
+   - sell.upload.hint
+   - sell.registrationPhotos.title
+   - sell.registrationPhotos.helper
+   - sell.registrationPdf.title
+   - sell.vehiclePhotos.title
+   - sell.vehiclePhotos.helperLine
+   - sell.vehiclePhotos.helperBullets (as a single string with • lines)
+   - sell.count.selectedPhotos (use {count} and {max})
+   - sell.warning.max2
+   - sell.warning.max12
+
+   - form.name
+   - form.phone
+   - form.email
+   - form.canton
+   - form.brand
+   - form.model
+   - form.year
+   - form.mileage
+   - form.fuel
+   - form.gearbox
+   - form.expectedPrice
+   - form.notes
+   - form.lastInspectionDate
+   - form.acceptTerms
+   - form.consentContact
+   - form.submit
+
+   - upload.panelTitle
+   - upload.none
+   - upload.uploading
+   - upload.done
+   - upload.error
+   - upload.retry
+
+   - admin.title
+   - admin.operatorLine
+   - admin.password
+   - admin.login
+   - admin.logout
+   - admin.refresh
+   - admin.noSubmissions
+   - admin.open
+
+   - admin.detail.title
+   - admin.detail.backToList
+   - admin.detail.downloadPdf
+   - admin.detail.save
+
+   - status.new
+   - status.reviewing
+   - status.offered
+   - status.rejected
+
+2) Keep existing t(lang,key,vars?) API and FR fallback.
+   - If vars interpolation exists, keep it; otherwise implement minimal {var} replacement safely.
+
+REPORT:
+REPORT
+- Step: B1/4
+- Goal: i18n dictionary structure expanded for FR/EN/DE
+- Files changed:
+- How to test (2 bullets):
+- Remaining steps after this: 3
