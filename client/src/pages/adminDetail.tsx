@@ -119,9 +119,20 @@ export default function AdminDetail() {
           Back to list
         </Link>
 
-        <h1 className="text-2xl font-bold mb-4" data-testid="text-detail-title">
-          Submission Detail
-        </h1>
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h1 className="text-2xl font-bold" data-testid="text-detail-title">
+            Submission Detail
+          </h1>
+          {submission && !loading && !unauthorized && !notFound && (
+            <button
+              onClick={() => window.open(`/api/admin/submissions/${id}/pdf`, "_blank")}
+              className="py-2 px-4 bg-secondary text-secondary-foreground rounded-md font-medium"
+              data-testid="button-download-pdf"
+            >
+              Download PDF
+            </button>
+          )}
+        </div>
 
         {loading && <p className="text-muted-foreground" data-testid="text-loading">Loading...</p>}
 
