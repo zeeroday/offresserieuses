@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Link, useParams } from "wouter";
 import type { Submission, Status, FileRef, FileKind } from "../../../shared/types";
 import TopBar from "@/components/TopBar";
-import { Copy, FileText, ImageIcon } from "lucide-react";
+import { FileText, X, Download } from "lucide-react";
 
 const STATUSES: Status[] = ["new", "reviewing", "offered", "rejected"];
 
@@ -34,7 +34,7 @@ export default function AdminDetail() {
   const [notFound, setNotFound] = useState(false);
   const [unauthorized, setUnauthorized] = useState(false);
   const [submission, setSubmission] = useState<Submission | null>(null);
-  const [copiedPath, setCopiedPath] = useState<string | null>(null);
+  const [lightboxFile, setLightboxFile] = useState<FileRef | null>(null);
 
   const [status, setStatus] = useState<Status>("new");
   const [internalNotes, setInternalNotes] = useState("");
@@ -172,54 +172,102 @@ export default function AdminDetail() {
     }
   }
 
-  function handleCopyPath(path: string) {
-    navigator.clipboard.writeText(path).then(() => {
-      setCopiedPath(path);
-      setTimeout(() => setCopiedPath(null), 1500);
-    });
-  }
-
   function formatFileSize(bytes: number): string {
     if (bytes < 1024) return `${bytes} B`;
     if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
     return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
   }
 
-  function renderFileItem(file: FileRef) {
-    const isImage = isImageMime(file.mime);
+  function fileUrl(file: FileRef): string {
+    return `/api/admin/submissions/${id}/files/${file.id}`;
+  }
+
+  function renderImageItem(file: FileRef) {
+    const url = fileUrl(file);
+    return (
+      <div
+        key={file.id}
+        className="flex flex-col items-center gap-1"
+        data-testid={`file-item-${file.id}`}
+      >
+        <button
+          type="button"
+          onClick={() => setLightboxFile(file)}
+          className="block rounded overflow-hidden border border-border hover-elevate focus:outline-none focus:ring-2 focus:ring-primary"
+          data-testid={`button-thumbnail-${file.id}`}
+        >
+          <img
+            src={url}
+            alt={file.name}
+            className="object-cover"
+            style={{ maxHeight: "96px", maxWidth: "128px" }}
+          />
+        </button>
+        <div className="text-xs text-center max-w-[128px]">
+          <div className="truncate" title={file.name}>{file.name}</div>
+          <div className="text-muted-foreground">{formatFileSize(file.size)}</div>
+        </div>
+        <a
+          href={url}
+          target="_blank"
+          rel="noreferrer"
+          className="text-xs text-primary underline"
+          data-testid={`link-open-${file.id}`}
+        >
+          Open
+        </a>
+      </div>
+    );
+  }
+
+  function renderPdfItem(file: FileRef) {
+    const url = fileUrl(file);
     return (
       <div
         key={file.id}
         className="flex items-center gap-3 p-2 bg-muted rounded text-sm"
         data-testid={`file-item-${file.id}`}
       >
-        {isImage ? (
-          <ImageIcon className="w-5 h-5 text-muted-foreground flex-shrink-0" />
-        ) : (
-          <FileText className="w-5 h-5 text-muted-foreground flex-shrink-0" />
-        )}
+        <FileText className="w-5 h-5 text-muted-foreground flex-shrink-0" />
         <div className="flex-1 min-w-0">
           <div className="font-medium truncate" title={file.name}>{file.name}</div>
           <div className="text-xs text-muted-foreground">{formatFileSize(file.size)}</div>
-          <div className="text-xs text-muted-foreground font-mono truncate" title={file.path}>{file.path}</div>
         </div>
-        <button
-          type="button"
-          onClick={() => handleCopyPath(file.path)}
-          className="flex-shrink-0 p-1 rounded hover:bg-background"
-          title="Copy path"
-          data-testid={`button-copy-path-${file.id}`}
+        <a
+          href={url}
+          target="_blank"
+          rel="noreferrer"
+          className="flex items-center gap-1 text-xs text-primary underline flex-shrink-0"
+          data-testid={`link-download-${file.id}`}
         >
-          <Copy className="w-4 h-4" />
-        </button>
-        {copiedPath === file.path && (
-          <span className="text-xs text-green-600 dark:text-green-400">Copied</span>
+          <Download className="w-3 h-3" />
+          Download
+        </a>
+      </div>
+    );
+  }
+
+  function renderImageSection(title: string, files: FileRef[], testIdPrefix: string) {
+    return (
+      <div className="space-y-2" data-testid={`section-${testIdPrefix}`}>
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="text-sm font-medium text-foreground">{title}</h3>
+          <span className="text-xs text-muted-foreground" data-testid={`count-${testIdPrefix}`}>
+            {files.length} fichier{files.length !== 1 ? "s" : ""}
+          </span>
+        </div>
+        {files.length === 0 ? (
+          <p className="text-xs text-muted-foreground italic">Aucun fichier</p>
+        ) : (
+          <div className="flex flex-wrap gap-4">
+            {files.map(renderImageItem)}
+          </div>
         )}
       </div>
     );
   }
 
-  function renderFileSection(title: string, files: FileRef[], testIdPrefix: string) {
+  function renderPdfSection(title: string, files: FileRef[], testIdPrefix: string) {
     return (
       <div className="space-y-2" data-testid={`section-${testIdPrefix}`}>
         <div className="flex items-center justify-between gap-2">
@@ -232,7 +280,7 @@ export default function AdminDetail() {
           <p className="text-xs text-muted-foreground italic">Aucun fichier</p>
         ) : (
           <div className="space-y-2">
-            {files.map(renderFileItem)}
+            {files.map(renderPdfItem)}
           </div>
         )}
       </div>
@@ -331,9 +379,9 @@ export default function AdminDetail() {
               {groupedFiles && (
                 <div className="space-y-4" data-testid="panel-attached-files">
                   <h2 className="text-lg font-semibold">Attached Files</h2>
-                  {renderFileSection("Carte grise (photos)", groupedFiles.registration_photo, "registration-photo")}
-                  {renderFileSection("Carte grise (PDF)", groupedFiles.registration_pdf, "registration-pdf")}
-                  {renderFileSection("Photos du véhicule", groupedFiles.vehicle_photo, "vehicle-photo")}
+                  {renderImageSection("Carte grise (photos)", groupedFiles.registration_photo, "registration-photo")}
+                  {renderPdfSection("Carte grise (PDF)", groupedFiles.registration_pdf, "registration-pdf")}
+                  {renderImageSection("Photos du véhicule", groupedFiles.vehicle_photo, "vehicle-photo")}
                 </div>
               )}
 
@@ -399,6 +447,36 @@ export default function AdminDetail() {
           )}
         </div>
       </div>
+
+      {lightboxFile && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80"
+          onClick={() => setLightboxFile(null)}
+          data-testid="lightbox-backdrop"
+        >
+          <div
+            className="relative max-w-[90vw] max-h-[90vh]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setLightboxFile(null)}
+              className="absolute -top-10 right-0 text-white p-2"
+              data-testid="button-lightbox-close"
+            >
+              <X className="w-6 h-6" />
+            </button>
+            <img
+              src={fileUrl(lightboxFile)}
+              alt={lightboxFile.name}
+              className="max-w-full max-h-[85vh] object-contain rounded"
+            />
+            <div className="text-white text-center mt-2 text-sm">
+              {lightboxFile.name}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
