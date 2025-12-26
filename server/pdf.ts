@@ -1,5 +1,6 @@
 import PDFDocument from "pdfkit";
-import type { Submission } from "../shared/types";
+import { existsSync, readFileSync } from "fs";
+import type { Submission, FileRef } from "../shared/types";
 
 const FUEL_MAP: Record<string, string> = {
   essence: "Gasoline",
@@ -32,6 +33,26 @@ function normalizeGearbox(gearbox: string): string {
 
 function normalizeStatus(status: string): string {
   return STATUS_MAP[status.toLowerCase()] || status;
+}
+
+function isSupportedImage(mime: string): boolean {
+  const supported = ["image/jpeg", "image/jpg", "image/png"];
+  return supported.includes(mime.toLowerCase());
+}
+
+function groupFilesByKind(files: FileRef[] | undefined): { registration_photo: FileRef[]; registration_pdf: FileRef[]; vehicle_photo: FileRef[] } {
+  const grouped = {
+    registration_photo: [] as FileRef[],
+    registration_pdf: [] as FileRef[],
+    vehicle_photo: [] as FileRef[],
+  };
+  if (!files) return grouped;
+  for (const f of files) {
+    if (grouped[f.kind]) {
+      grouped[f.kind].push(f);
+    }
+  }
+  return grouped;
 }
 
 export function buildSubmissionPdf(submission: Submission): Promise<Buffer> {
@@ -108,15 +129,63 @@ export function buildSubmissionPdf(submission: Submission): Promise<Buffer> {
     doc.text(emVal(submission.internal_notes));
     doc.moveDown(1);
 
-    doc.fontSize(14).text("Files", { underline: true });
+    const grouped = groupFilesByKind(submission.files);
+
+    doc.fontSize(14).text("Carte grise (PDF)", { underline: true });
     doc.moveDown(0.5);
     doc.fontSize(11);
-    if (submission.files && submission.files.length > 0) {
-      for (const file of submission.files) {
-        doc.text(`- ${file.kind}: ${file.url}`);
+    if (grouped.registration_pdf.length > 0) {
+      for (const file of grouped.registration_pdf) {
+        doc.text(`- ${file.name}`);
       }
     } else {
-      doc.text("Files: None");
+      doc.text("None");
+    }
+    doc.moveDown(1);
+
+    const embedImage = (file: FileRef, label: string) => {
+      if (!isSupportedImage(file.mime)) {
+        doc.fontSize(10).fillColor("#999").text(`Image skipped (unsupported format): ${file.name}`);
+        doc.fillColor("#000");
+        return;
+      }
+      if (!existsSync(file.path)) {
+        doc.fontSize(10).fillColor("#999").text(`Image skipped (file missing): ${file.name}`);
+        doc.fillColor("#000");
+        return;
+      }
+      try {
+        const imgBuffer = readFileSync(file.path);
+        doc.addPage();
+        doc.fontSize(12).text(label, { align: "center" });
+        doc.moveDown(0.5);
+        doc.fontSize(9).text(file.name, { align: "center" });
+        doc.moveDown(0.5);
+        const pageWidth = doc.page.width - doc.page.margins.left - doc.page.margins.right;
+        const maxHeight = doc.page.height - doc.page.margins.top - doc.page.margins.bottom - 80;
+        doc.image(imgBuffer, {
+          fit: [pageWidth, maxHeight],
+          align: "center",
+          valign: "top",
+        });
+      } catch {
+        doc.fontSize(10).fillColor("#999").text(`Image skipped (read error): ${file.name}`);
+        doc.fillColor("#000");
+      }
+    };
+
+    const regPhotos = grouped.registration_photo.slice(0, 2);
+    if (regPhotos.length > 0) {
+      for (let i = 0; i < regPhotos.length; i++) {
+        embedImage(regPhotos[i], `Carte grise (${i + 1}/${regPhotos.length})`);
+      }
+    }
+
+    const vehiclePhotos = grouped.vehicle_photo.slice(0, 6);
+    if (vehiclePhotos.length > 0) {
+      for (let i = 0; i < vehiclePhotos.length; i++) {
+        embedImage(vehiclePhotos[i], `Photo véhicule (${i + 1}/${vehiclePhotos.length})`);
+      }
     }
 
     doc.end();

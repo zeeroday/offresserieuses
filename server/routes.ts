@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
-import { existsSync, mkdirSync } from "fs";
-import { resolve } from "path";
+import { existsSync, mkdirSync, createReadStream } from "fs";
+import { resolve, normalize } from "path";
 import multer from "multer";
 import { storage } from "./storage";
 import { createSubmission, listSubmissions, getSubmission, updateSubmission, addFiles } from "./storage/store";
@@ -224,6 +224,43 @@ export async function registerRoutes(
     } catch {
       return res.status(500).json({ error: "pdf_generation_failed" });
     }
+  });
+
+  // Admin view/download uploaded file by fileId
+  app.get("/api/admin/submissions/:id/files/:fileId", (req, res) => {
+    if (!requireAdmin(req, res)) return;
+
+    const submission = getSubmission(req.params.id);
+    if (!submission) {
+      return res.status(404).json({ error: "not_found" });
+    }
+
+    const fileRef = submission.files?.find((f) => f.id === req.params.fileId);
+    if (!fileRef) {
+      return res.status(404).json({ error: "file_not_found" });
+    }
+
+    const allowedBase = resolve(process.cwd(), "server", "storage", "uploads", req.params.id);
+    const normalizedPath = normalize(resolve(fileRef.path));
+    if (!normalizedPath.startsWith(allowedBase)) {
+      return res.status(400).json({ error: "invalid_path" });
+    }
+
+    if (!existsSync(normalizedPath)) {
+      return res.status(404).json({ error: "file_not_found" });
+    }
+
+    const contentType = fileRef.mime || "application/octet-stream";
+    res.setHeader("Content-Type", contentType);
+
+    if (contentType === "application/pdf") {
+      res.setHeader("Content-Disposition", `attachment; filename="${fileRef.name}"`);
+    } else {
+      res.setHeader("Content-Disposition", `inline; filename="${fileRef.name}"`);
+    }
+
+    const stream = createReadStream(normalizedPath);
+    stream.pipe(res);
   });
 
   // File upload for submissions
