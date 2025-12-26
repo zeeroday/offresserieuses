@@ -25,7 +25,7 @@ export default function TopBar({ variant, lang = "fr" }: TopBarProps) {
         </Link>
 
         {variant === "public" && (
-          <div className="flex items-center gap-2 flex-wrap">
+          <div className="flex items-center gap-3 flex-wrap">
             <div className="flex gap-1" data-testid="topbar-lang-switcher">
               {(["fr", "en", "de"] as Lang[]).map((l) => (
                 <button
@@ -39,8 +39,13 @@ export default function TopBar({ variant, lang = "fr" }: TopBarProps) {
               ))}
             </div>
             <Link href={`/sell?lang=${lang}`}>
-              <Button size="sm" data-testid="button-topbar-start">
-                Start evaluation
+              <Button size="sm" data-testid="button-topbar-estimate">
+                Estimate your car
+              </Button>
+            </Link>
+            <Link href="/admin">
+              <Button variant="ghost" size="sm" data-testid="button-topbar-admin">
+                Admin
               </Button>
             </Link>
           </div>
@@ -48,14 +53,14 @@ export default function TopBar({ variant, lang = "fr" }: TopBarProps) {
 
         {variant === "admin" && (
           <div className="flex items-center gap-3 flex-wrap">
+            <Link href="/">
+              <Button variant="ghost" size="sm" data-testid="button-topbar-home">
+                Home
+              </Button>
+            </Link>
             <span className="text-xs text-muted-foreground font-medium" data-testid="text-topbar-admin-label">
               Admin
             </span>
-            <Link href="/">
-              <Button variant="ghost" size="sm" data-testid="button-topbar-back">
-                Back to site
-              </Button>
-            </Link>
           </div>
         )}
       </div>
