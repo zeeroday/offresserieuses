@@ -1,12 +1,13 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { createSubmission, listSubmissions } from "./storage/store";
+import { createSubmission, listSubmissions, getSubmission, updateSubmission } from "./storage/store";
 import { checkPassword, setAdminCookie, clearAdminCookie, requireAdmin } from "./adminAuth";
-import type { Fuel, Gearbox } from "../shared/types";
+import type { Fuel, Gearbox, Status } from "../shared/types";
 
 const VALID_FUELS: Fuel[] = ["essence", "diesel", "hybride", "électrique", "autre"];
 const VALID_GEARBOXES: Gearbox[] = ["manuelle", "automatique"];
+const VALID_STATUSES: Status[] = ["new", "reviewing", "offered", "rejected"];
 
 export async function registerRoutes(
   httpServer: Server,
@@ -117,6 +118,69 @@ export async function registerRoutes(
     if (!requireAdmin(req, res)) return;
     const submissions = listSubmissions();
     return res.status(200).json(submissions);
+  });
+
+  // Admin get single submission
+  app.get("/api/admin/submissions/:id", (req, res) => {
+    if (!requireAdmin(req, res)) return;
+    const submission = getSubmission(req.params.id);
+    if (!submission) {
+      return res.status(404).json({ error: "not_found" });
+    }
+    return res.status(200).json(submission);
+  });
+
+  // Admin update submission
+  app.post("/api/admin/submissions/:id", (req, res) => {
+    if (!requireAdmin(req, res)) return;
+
+    const existing = getSubmission(req.params.id);
+    if (!existing) {
+      return res.status(404).json({ error: "not_found" });
+    }
+
+    const body = req.body || {};
+    const errors: Record<string, string> = {};
+    const patch: { status?: Status; internal_notes?: string | null; indicative_offer_chf?: number | null } = {};
+
+    // Validate status
+    if (body.status !== undefined) {
+      if (!VALID_STATUSES.includes(body.status)) {
+        errors.status = "Invalid status";
+      } else {
+        patch.status = body.status;
+      }
+    }
+
+    // Validate internal_notes
+    if (body.internal_notes !== undefined) {
+      if (body.internal_notes !== null && typeof body.internal_notes !== "string") {
+        errors.internal_notes = "Must be string or null";
+      } else {
+        patch.internal_notes = body.internal_notes;
+      }
+    }
+
+    // Validate indicative_offer_chf
+    if (body.indicative_offer_chf !== undefined) {
+      if (body.indicative_offer_chf !== null) {
+        const val = Number(body.indicative_offer_chf);
+        if (isNaN(val) || val < 0) {
+          errors.indicative_offer_chf = "Must be positive number or null";
+        } else {
+          patch.indicative_offer_chf = val;
+        }
+      } else {
+        patch.indicative_offer_chf = null;
+      }
+    }
+
+    if (Object.keys(errors).length > 0) {
+      return res.status(400).json({ errors });
+    }
+
+    updateSubmission(req.params.id, patch);
+    return res.status(200).json({ ok: true });
   });
 
   return httpServer;
