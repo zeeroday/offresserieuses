@@ -1,8 +1,8 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync, renameSync } from "fs";
-import { join, dirname } from "path";
+import { resolve, dirname } from "path";
 import type { Submission, FileRef } from "../../shared/types";
 
-const DATA_PATH = join(dirname(new URL(import.meta.url).pathname), "submissions.json");
+const DATA_PATH = resolve(process.cwd(), "server", "storage", "submissions.json");
 
 function ensureDir() {
   const dir = dirname(DATA_PATH);

@@ -17,7 +17,7 @@ export async function registerRoutes(
   // use storage to perform CRUD operations on the storage interface
   // e.g. storage.insertUser(user) or storage.getUserByUsername(username)
 
-  app.post("/api/submit", (req, res) => {
+  app.post("/api/submit", async (req, res) => {
     const body = req.body || {};
     const errors: Record<string, string> = {};
 
@@ -73,22 +73,26 @@ export async function registerRoutes(
       return res.status(400).json({ errors });
     }
 
-    const submission = createSubmission({
-      seller_name: body.seller_name.trim(),
-      phone: body.phone?.trim() || "",
-      email: body.email?.trim() || "",
-      canton: body.canton.trim(),
-      brand: body.brand.trim(),
-      model: body.model.trim(),
-      year,
-      mileage,
-      fuel: body.fuel,
-      gearbox: body.gearbox,
-      expected_price_chf: body.expected_price_chf ? Number(body.expected_price_chf) : null,
-      notes: body.notes?.trim() || null,
-    });
+    try {
+      const submission = createSubmission({
+        seller_name: body.seller_name.trim(),
+        phone: body.phone?.trim() || "",
+        email: body.email?.trim() || "",
+        canton: body.canton.trim(),
+        brand: body.brand.trim(),
+        model: body.model.trim(),
+        year,
+        mileage,
+        fuel: body.fuel,
+        gearbox: body.gearbox,
+        expected_price_chf: body.expected_price_chf ? Number(body.expected_price_chf) : null,
+        notes: body.notes?.trim() || null,
+      });
 
-    return res.status(200).json({ id: submission.id });
+      return res.status(200).json({ id: submission.id });
+    } catch {
+      return res.status(500).json({ error: "storage_failed" });
+    }
   });
 
   return httpServer;
