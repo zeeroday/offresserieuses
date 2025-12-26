@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useSearch } from "wouter";
 import { t, type Lang, defaultLang } from "../../../shared/i18n";
 import TopBar from "@/components/TopBar";
-import { X } from "lucide-react";
+import { X, Camera, Image } from "lucide-react";
 
 function getLangFromSearch(search: string): Lang {
   const params = new URLSearchParams(search);
@@ -45,6 +45,11 @@ export default function Sell() {
   const [carteGrisePdf, setCarteGrisePdf] = useState<File | null>(null);
   const [vehiclePhotoFiles, setVehiclePhotoFiles] = useState<File[]>([]);
 
+  const carteGriseCameraRef = useRef<HTMLInputElement>(null);
+  const carteGriseGalleryRef = useRef<HTMLInputElement>(null);
+  const vehicleCameraRef = useRef<HTMLInputElement>(null);
+  const vehicleGalleryRef = useRef<HTMLInputElement>(null);
+
   function handleChange(e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) {
     const { name, value, type } = e.target;
     const checked = (e.target as HTMLInputElement).checked;
@@ -63,16 +68,19 @@ export default function Sell() {
 
   function handleCarteGrisePhotosChange(e: React.ChangeEvent<HTMLInputElement>) {
     const files = e.target.files;
-    if (files) {
-      const fileArray = Array.from(files);
-      if (fileArray.length > 2) {
-        setCarteGrisePhotos(fileArray.slice(0, 2));
-        setCarteGrisePhotoWarning(true);
-      } else {
-        setCarteGrisePhotos(fileArray);
+    if (files && files.length > 0) {
+      const newFiles = Array.from(files);
+      setCarteGrisePhotos((prev) => {
+        const combined = [...prev, ...newFiles];
+        if (combined.length > 2) {
+          setCarteGrisePhotoWarning(true);
+          return combined.slice(0, 2);
+        }
         setCarteGrisePhotoWarning(false);
-      }
+        return combined;
+      });
     }
+    e.target.value = "";
   }
 
   function removeCarteGrisePhoto(index: number) {
@@ -93,9 +101,10 @@ export default function Sell() {
 
   function handleVehiclePhotosChange(e: React.ChangeEvent<HTMLInputElement>) {
     const files = e.target.files;
-    if (files) {
+    if (files && files.length > 0) {
       setVehiclePhotoFiles((prev) => [...prev, ...Array.from(files)]);
     }
+    e.target.value = "";
   }
 
   function removeVehiclePhotoFile(index: number) {
@@ -209,20 +218,50 @@ export default function Sell() {
               </p>
 
               <div>
-                <label className="block text-sm font-medium text-foreground mb-1">
+                <label className="block text-sm font-medium text-foreground mb-2">
                   Carte grise (photos) — 1 à 2 images (recto/verso)
                 </label>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => carteGriseCameraRef.current?.click()}
+                    className="inline-flex items-center gap-2 px-3 py-2 bg-muted border border-border rounded text-sm text-foreground"
+                    data-testid="button-carte-grise-camera"
+                  >
+                    <Camera className="w-4 h-4" />
+                    Prendre une photo
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => carteGriseGalleryRef.current?.click()}
+                    className="inline-flex items-center gap-2 px-3 py-2 bg-muted border border-border rounded text-sm text-foreground"
+                    data-testid="button-carte-grise-gallery"
+                  >
+                    <Image className="w-4 h-4" />
+                    Choisir depuis la galerie
+                  </button>
+                </div>
                 <input
+                  ref={carteGriseCameraRef}
                   type="file"
                   multiple
                   accept="image/*"
                   capture="environment"
                   onChange={handleCarteGrisePhotosChange}
-                  className="w-full text-sm text-foreground file:mr-2 file:py-1 file:px-3 file:rounded file:border-0 file:text-sm file:bg-muted file:text-foreground"
-                  data-testid="input-carte-grise-photos"
+                  className="hidden"
+                  data-testid="input-carte-grise-camera"
+                />
+                <input
+                  ref={carteGriseGalleryRef}
+                  type="file"
+                  multiple
+                  accept="image/*"
+                  onChange={handleCarteGrisePhotosChange}
+                  className="hidden"
+                  data-testid="input-carte-grise-gallery"
                 />
                 {carteGrisePhotoWarning && (
-                  <p className="text-xs text-amber-600 dark:text-amber-400 mt-1" data-testid="text-carte-grise-photo-warning">
+                  <p className="text-xs text-amber-600 dark:text-amber-400 mt-2" data-testid="text-carte-grise-photo-warning">
                     Maximum 2 images. Seules les 2 premières ont été conservées.
                   </p>
                 )}
@@ -277,19 +316,49 @@ export default function Sell() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-foreground mb-1">
+                <label className="block text-sm font-medium text-foreground mb-2">
                   Photos du véhicule (recommandé)
                 </label>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => vehicleCameraRef.current?.click()}
+                    className="inline-flex items-center gap-2 px-3 py-2 bg-muted border border-border rounded text-sm text-foreground"
+                    data-testid="button-vehicle-camera"
+                  >
+                    <Camera className="w-4 h-4" />
+                    Prendre une photo
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => vehicleGalleryRef.current?.click()}
+                    className="inline-flex items-center gap-2 px-3 py-2 bg-muted border border-border rounded text-sm text-foreground"
+                    data-testid="button-vehicle-gallery"
+                  >
+                    <Image className="w-4 h-4" />
+                    Choisir depuis la galerie
+                  </button>
+                </div>
                 <input
+                  ref={vehicleCameraRef}
                   type="file"
                   multiple
                   accept="image/*"
                   capture="environment"
                   onChange={handleVehiclePhotosChange}
-                  className="w-full text-sm text-foreground file:mr-2 file:py-1 file:px-3 file:rounded file:border-0 file:text-sm file:bg-muted file:text-foreground"
-                  data-testid="input-vehicle-photos"
+                  className="hidden"
+                  data-testid="input-vehicle-camera"
                 />
-                <ul className="text-xs text-muted-foreground mt-1 list-disc list-inside space-y-0.5">
+                <input
+                  ref={vehicleGalleryRef}
+                  type="file"
+                  multiple
+                  accept="image/*"
+                  onChange={handleVehiclePhotosChange}
+                  className="hidden"
+                  data-testid="input-vehicle-gallery"
+                />
+                <ul className="text-xs text-muted-foreground mt-2 list-disc list-inside space-y-0.5">
                   <li>Avant / arrière / côtés</li>
                   <li>Intérieur</li>
                   <li>Tableau de bord avec kilométrage</li>
