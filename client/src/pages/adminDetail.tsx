@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link, useParams } from "wouter";
 import type { Submission, Status } from "../../../shared/types";
+import TopBar from "@/components/TopBar";
 
 const STATUSES: Status[] = ["new", "reviewing", "offered", "rejected"];
 
@@ -151,148 +152,151 @@ export default function AdminDetail() {
   }
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <div className="max-w-2xl mx-auto px-4 py-8">
-        <Link href="/admin" className="text-primary underline mb-4 inline-block" data-testid="link-back">
-          Back to list
-        </Link>
+    <div className="min-h-screen bg-background text-foreground flex flex-col">
+      <TopBar variant="admin" />
+      <div className="flex-1">
+        <div className="max-w-2xl mx-auto px-4 py-8">
+          <Link href="/admin" className="text-primary underline mb-4 inline-block" data-testid="link-back">
+            Back to list
+          </Link>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <h1 className="text-2xl font-bold" data-testid="text-detail-title">
-            Submission Detail
-          </h1>
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h1 className="text-2xl font-bold" data-testid="text-detail-title">
+              Submission Detail
+            </h1>
+            {submission && !loading && !unauthorized && !notFound && (
+              <button
+                onClick={handleDownloadPdf}
+                disabled={downloading}
+                className="py-2 px-4 bg-secondary text-secondary-foreground rounded-md font-medium disabled:opacity-50"
+                data-testid="button-download-pdf"
+              >
+                {downloading ? "Downloading..." : "Download PDF"}
+              </button>
+            )}
+          </div>
+
+          {loading && <p className="text-muted-foreground" data-testid="text-loading">Loading...</p>}
+
+          {unauthorized && (
+            <div>
+              <p className="text-destructive mb-2" data-testid="text-unauthorized">Session expired or unauthorized.</p>
+              <Link href="/admin" className="text-primary underline" data-testid="link-login">
+                Go to login
+              </Link>
+            </div>
+          )}
+
+          {notFound && <p className="text-destructive" data-testid="text-not-found">Submission not found.</p>}
+
+          {error && <p className="text-destructive mb-4" data-testid="text-error">{error}</p>}
+
           {submission && !loading && !unauthorized && !notFound && (
-            <button
-              onClick={handleDownloadPdf}
-              disabled={downloading}
-              className="py-2 px-4 bg-secondary text-secondary-foreground rounded-md font-medium disabled:opacity-50"
-              data-testid="button-download-pdf"
-            >
-              {downloading ? "Downloading..." : "Download PDF"}
-            </button>
+            <div className="space-y-4">
+              <div className="grid grid-cols-2 gap-2 text-sm">
+                <div className="text-muted-foreground">ID:</div>
+                <div data-testid="text-id">{submission.id}</div>
+
+                <div className="text-muted-foreground">Created:</div>
+                <div data-testid="text-created">{formatDate(submission.created_at)}</div>
+
+                <div className="text-muted-foreground">Seller:</div>
+                <div data-testid="text-seller">{submission.seller_name}</div>
+
+                <div className="text-muted-foreground">Phone:</div>
+                <div data-testid="text-phone">{submission.phone || "-"}</div>
+
+                <div className="text-muted-foreground">Email:</div>
+                <div data-testid="text-email">{submission.email || "-"}</div>
+
+                <div className="text-muted-foreground">Canton:</div>
+                <div data-testid="text-canton">{submission.canton}</div>
+
+                <div className="text-muted-foreground">Vehicle:</div>
+                <div data-testid="text-vehicle">{submission.brand} {submission.model}</div>
+
+                <div className="text-muted-foreground">Year:</div>
+                <div data-testid="text-year">{submission.year}</div>
+
+                <div className="text-muted-foreground">Mileage:</div>
+                <div data-testid="text-mileage">{submission.mileage.toLocaleString()} km</div>
+
+                <div className="text-muted-foreground">Fuel:</div>
+                <div data-testid="text-fuel">{submission.fuel}</div>
+
+                <div className="text-muted-foreground">Gearbox:</div>
+                <div data-testid="text-gearbox">{submission.gearbox}</div>
+
+                <div className="text-muted-foreground">Expected Price:</div>
+                <div data-testid="text-expected-price">
+                  {submission.expected_price_chf ? `CHF ${submission.expected_price_chf.toLocaleString()}` : "-"}
+                </div>
+
+                <div className="text-muted-foreground">Customer Notes:</div>
+                <div data-testid="text-notes">{submission.notes || "-"}</div>
+              </div>
+
+              <hr className="border-border" />
+
+              <div className="space-y-3">
+                <div>
+                  <label htmlFor="status" className="block text-sm font-medium mb-1">Status</label>
+                  <select
+                    id="status"
+                    value={status}
+                    onChange={(e) => setStatus(e.target.value as Status)}
+                    className="w-full px-3 py-2 border border-border rounded-md bg-background text-foreground"
+                    data-testid="select-status"
+                  >
+                    {STATUSES.map((s) => (
+                      <option key={s} value={s}>{s}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label htmlFor="indicativeOffer" className="block text-sm font-medium mb-1">
+                    Indicative Offer (CHF)
+                  </label>
+                  <input
+                    id="indicativeOffer"
+                    type="number"
+                    min="0"
+                    value={indicativeOffer}
+                    onChange={(e) => setIndicativeOffer(e.target.value)}
+                    className="w-full px-3 py-2 border border-border rounded-md bg-background text-foreground"
+                    data-testid="input-indicative-offer"
+                    placeholder="e.g. 15000"
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="internalNotes" className="block text-sm font-medium mb-1">
+                    Internal Notes
+                  </label>
+                  <textarea
+                    id="internalNotes"
+                    rows={3}
+                    value={internalNotes}
+                    onChange={(e) => setInternalNotes(e.target.value)}
+                    className="w-full px-3 py-2 border border-border rounded-md bg-background text-foreground resize-none"
+                    data-testid="textarea-internal-notes"
+                    placeholder="Notes for internal use only..."
+                  />
+                </div>
+
+                <button
+                  onClick={handleSave}
+                  disabled={saving}
+                  className="py-2 px-4 bg-primary text-primary-foreground rounded-md font-medium disabled:opacity-50"
+                  data-testid="button-save"
+                >
+                  {saving ? "Saving..." : "Save"}
+                </button>
+              </div>
+            </div>
           )}
         </div>
-
-        {loading && <p className="text-muted-foreground" data-testid="text-loading">Loading...</p>}
-
-        {unauthorized && (
-          <div>
-            <p className="text-destructive mb-2" data-testid="text-unauthorized">Session expired or unauthorized.</p>
-            <Link href="/admin" className="text-primary underline" data-testid="link-login">
-              Go to login
-            </Link>
-          </div>
-        )}
-
-        {notFound && <p className="text-destructive" data-testid="text-not-found">Submission not found.</p>}
-
-        {error && <p className="text-destructive mb-4" data-testid="text-error">{error}</p>}
-
-        {submission && !loading && !unauthorized && !notFound && (
-          <div className="space-y-4">
-            <div className="grid grid-cols-2 gap-2 text-sm">
-              <div className="text-muted-foreground">ID:</div>
-              <div data-testid="text-id">{submission.id}</div>
-
-              <div className="text-muted-foreground">Created:</div>
-              <div data-testid="text-created">{formatDate(submission.created_at)}</div>
-
-              <div className="text-muted-foreground">Seller:</div>
-              <div data-testid="text-seller">{submission.seller_name}</div>
-
-              <div className="text-muted-foreground">Phone:</div>
-              <div data-testid="text-phone">{submission.phone || "-"}</div>
-
-              <div className="text-muted-foreground">Email:</div>
-              <div data-testid="text-email">{submission.email || "-"}</div>
-
-              <div className="text-muted-foreground">Canton:</div>
-              <div data-testid="text-canton">{submission.canton}</div>
-
-              <div className="text-muted-foreground">Vehicle:</div>
-              <div data-testid="text-vehicle">{submission.brand} {submission.model}</div>
-
-              <div className="text-muted-foreground">Year:</div>
-              <div data-testid="text-year">{submission.year}</div>
-
-              <div className="text-muted-foreground">Mileage:</div>
-              <div data-testid="text-mileage">{submission.mileage.toLocaleString()} km</div>
-
-              <div className="text-muted-foreground">Fuel:</div>
-              <div data-testid="text-fuel">{submission.fuel}</div>
-
-              <div className="text-muted-foreground">Gearbox:</div>
-              <div data-testid="text-gearbox">{submission.gearbox}</div>
-
-              <div className="text-muted-foreground">Expected Price:</div>
-              <div data-testid="text-expected-price">
-                {submission.expected_price_chf ? `CHF ${submission.expected_price_chf.toLocaleString()}` : "-"}
-              </div>
-
-              <div className="text-muted-foreground">Customer Notes:</div>
-              <div data-testid="text-notes">{submission.notes || "-"}</div>
-            </div>
-
-            <hr className="border-border" />
-
-            <div className="space-y-3">
-              <div>
-                <label htmlFor="status" className="block text-sm font-medium mb-1">Status</label>
-                <select
-                  id="status"
-                  value={status}
-                  onChange={(e) => setStatus(e.target.value as Status)}
-                  className="w-full px-3 py-2 border border-border rounded-md bg-background text-foreground"
-                  data-testid="select-status"
-                >
-                  {STATUSES.map((s) => (
-                    <option key={s} value={s}>{s}</option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label htmlFor="indicativeOffer" className="block text-sm font-medium mb-1">
-                  Indicative Offer (CHF)
-                </label>
-                <input
-                  id="indicativeOffer"
-                  type="number"
-                  min="0"
-                  value={indicativeOffer}
-                  onChange={(e) => setIndicativeOffer(e.target.value)}
-                  className="w-full px-3 py-2 border border-border rounded-md bg-background text-foreground"
-                  data-testid="input-indicative-offer"
-                  placeholder="e.g. 15000"
-                />
-              </div>
-
-              <div>
-                <label htmlFor="internalNotes" className="block text-sm font-medium mb-1">
-                  Internal Notes
-                </label>
-                <textarea
-                  id="internalNotes"
-                  rows={3}
-                  value={internalNotes}
-                  onChange={(e) => setInternalNotes(e.target.value)}
-                  className="w-full px-3 py-2 border border-border rounded-md bg-background text-foreground resize-none"
-                  data-testid="textarea-internal-notes"
-                  placeholder="Notes for internal use only..."
-                />
-              </div>
-
-              <button
-                onClick={handleSave}
-                disabled={saving}
-                className="py-2 px-4 bg-primary text-primary-foreground rounded-md font-medium disabled:opacity-50"
-                data-testid="button-save"
-              >
-                {saving ? "Saving..." : "Save"}
-              </button>
-            </div>
-          </div>
-        )}
       </div>
     </div>
   );

@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { useSearch, useLocation } from "wouter";
+import { useSearch } from "wouter";
 import { t, type Lang, defaultLang } from "../../../shared/i18n";
+import TopBar from "@/components/TopBar";
 
 function getLangFromSearch(search: string): Lang {
   const params = new URLSearchParams(search);
@@ -30,17 +31,12 @@ const initialForm = {
 
 export default function Sell() {
   const search = useSearch();
-  const [, setLocation] = useLocation();
   const lang = getLangFromSearch(search);
 
   const [form, setForm] = useState(initialForm);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
   const [successId, setSuccessId] = useState<string | null>(null);
-
-  function switchLang(newLang: Lang) {
-    setLocation(`/sell?lang=${newLang}`);
-  }
 
   function handleChange(e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) {
     const { name, value, type } = e.target;
@@ -107,158 +103,151 @@ export default function Sell() {
 
   if (successId) {
     return (
-      <div className="min-h-screen bg-white px-4 py-8">
-        <div className="max-w-md mx-auto text-center">
-          <div className="bg-green-50 border border-green-200 rounded p-6 mb-6">
-            <h2 className="text-xl font-bold text-green-800 mb-2" data-testid="text-success-title">
-              {t(lang, "sell.success.title")}
-            </h2>
-            <p className="text-green-700" data-testid="text-success-body">
-              {t(lang, "sell.success.body")}
-            </p>
-            <p className="font-mono text-sm text-green-600 mt-2" data-testid="text-success-id">
-              {successId}
-            </p>
+      <div className="min-h-screen bg-background flex flex-col">
+        <TopBar variant="public" lang={lang} />
+        <div className="flex-1 px-4 py-8">
+          <div className="max-w-md mx-auto text-center">
+            <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded p-6 mb-6">
+              <h2 className="text-xl font-bold text-green-800 dark:text-green-300 mb-2" data-testid="text-success-title">
+                {t(lang, "sell.success.title")}
+              </h2>
+              <p className="text-green-700 dark:text-green-400" data-testid="text-success-body">
+                {t(lang, "sell.success.body")}
+              </p>
+              <p className="font-mono text-sm text-green-600 dark:text-green-500 mt-2" data-testid="text-success-id">
+                {successId}
+              </p>
+            </div>
+            <button
+              onClick={handleReset}
+              className="bg-foreground text-background px-6 py-2 rounded"
+              data-testid="button-reset"
+            >
+              {t(lang, "sell.reset")}
+            </button>
           </div>
-          <button
-            onClick={handleReset}
-            className="bg-gray-900 text-white px-6 py-2 rounded"
-            data-testid="button-reset"
-          >
-            {t(lang, "sell.reset")}
-          </button>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-white px-4 py-8">
-      <div className="max-w-md mx-auto">
-        <div className="flex justify-end gap-2 mb-6" data-testid="lang-switcher">
-          {(["fr", "en", "de"] as Lang[]).map((l) => (
-            <button
-              key={l}
-              onClick={() => switchLang(l)}
-              className={`text-sm px-2 py-1 rounded ${lang === l ? "bg-gray-200 font-medium" : "text-gray-500"}`}
-              data-testid={`button-lang-${l}`}
-            >
-              {l.toUpperCase()}
-            </button>
-          ))}
-        </div>
-
-        <h1 className="text-2xl font-bold text-gray-900 mb-2" data-testid="text-sell-title">
-          {t(lang, "sell.title")}
-        </h1>
-        <p className="text-gray-600 mb-6" data-testid="text-sell-subtitle">
-          {t(lang, "sell.subtitle")}
-        </p>
-
-        <div className="bg-gray-50 border border-gray-200 rounded p-4 mb-6">
-          <p className="text-sm text-gray-500" data-testid="text-confidentiality">
-            {t(lang, "sell.confidentiality")}
+    <div className="min-h-screen bg-background flex flex-col">
+      <TopBar variant="public" lang={lang} />
+      <div className="flex-1 px-4 py-8">
+        <div className="max-w-md mx-auto">
+          <h1 className="text-2xl font-bold text-foreground mb-2" data-testid="text-sell-title">
+            {t(lang, "sell.title")}
+          </h1>
+          <p className="text-muted-foreground mb-6" data-testid="text-sell-subtitle">
+            {t(lang, "sell.subtitle")}
           </p>
+
+          <div className="bg-muted border border-border rounded p-4 mb-6">
+            <p className="text-sm text-muted-foreground" data-testid="text-confidentiality">
+              {t(lang, "sell.confidentiality")}
+            </p>
+          </div>
+
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <Field label="Nom *" name="seller_name" value={form.seller_name} onChange={handleChange} error={errors.seller_name} />
+            <Field label="Téléphone" name="phone" value={form.phone} onChange={handleChange} error={errors.phone} />
+            <Field label="Email" name="email" type="email" value={form.email} onChange={handleChange} error={errors.email} />
+            <Field label="Canton *" name="canton" value={form.canton} onChange={handleChange} error={errors.canton} />
+            <Field label="Marque *" name="brand" value={form.brand} onChange={handleChange} error={errors.brand} />
+            <Field label="Modèle *" name="model" value={form.model} onChange={handleChange} error={errors.model} />
+            <Field label="Année *" name="year" type="number" value={form.year} onChange={handleChange} error={errors.year} />
+            <Field label="Kilométrage *" name="mileage" type="number" value={form.mileage} onChange={handleChange} error={errors.mileage} />
+
+            <div>
+              <label className="block text-sm font-medium text-foreground mb-1">Carburant *</label>
+              <select
+                name="fuel"
+                value={form.fuel}
+                onChange={handleChange}
+                className="w-full border border-border rounded px-3 py-2 bg-background text-foreground"
+                data-testid="select-fuel"
+              >
+                <option value="">--</option>
+                <option value="essence">Essence</option>
+                <option value="diesel">Diesel</option>
+                <option value="hybride">Hybride</option>
+                <option value="électrique">Électrique</option>
+                <option value="autre">Autre</option>
+              </select>
+              {errors.fuel && <p className="text-destructive text-sm mt-1">{errors.fuel}</p>}
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-foreground mb-1">Boîte de vitesses *</label>
+              <select
+                name="gearbox"
+                value={form.gearbox}
+                onChange={handleChange}
+                className="w-full border border-border rounded px-3 py-2 bg-background text-foreground"
+                data-testid="select-gearbox"
+              >
+                <option value="">--</option>
+                <option value="manuelle">Manuelle</option>
+                <option value="automatique">Automatique</option>
+              </select>
+              {errors.gearbox && <p className="text-destructive text-sm mt-1">{errors.gearbox}</p>}
+            </div>
+
+            <Field label="Prix souhaité (CHF)" name="expected_price_chf" type="number" value={form.expected_price_chf} onChange={handleChange} error={errors.expected_price_chf} />
+
+            <div>
+              <label className="block text-sm font-medium text-foreground mb-1">Remarques</label>
+              <textarea
+                name="notes"
+                value={form.notes}
+                onChange={handleChange}
+                rows={3}
+                className="w-full border border-border rounded px-3 py-2 bg-background text-foreground"
+                data-testid="textarea-notes"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <label className="flex items-start gap-2">
+                <input
+                  type="checkbox"
+                  name="accept_terms"
+                  checked={form.accept_terms}
+                  onChange={handleChange}
+                  className="mt-1"
+                  data-testid="checkbox-accept-terms"
+                />
+                <span className="text-sm text-foreground">J'accepte les conditions générales *</span>
+              </label>
+              {errors.accept_terms && <p className="text-destructive text-sm">{errors.accept_terms}</p>}
+
+              <label className="flex items-start gap-2">
+                <input
+                  type="checkbox"
+                  name="consent_contact"
+                  checked={form.consent_contact}
+                  onChange={handleChange}
+                  className="mt-1"
+                  data-testid="checkbox-consent-contact"
+                />
+                <span className="text-sm text-foreground">Je consens à être contacté *</span>
+              </label>
+              {errors.consent_contact && <p className="text-destructive text-sm">{errors.consent_contact}</p>}
+            </div>
+
+            {errors._general && <p className="text-destructive text-sm">{errors._general}</p>}
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full bg-primary text-primary-foreground py-3 rounded font-medium disabled:opacity-50"
+              data-testid="button-submit"
+            >
+              {loading ? t(lang, "common.loading") : t(lang, "common.submit")}
+            </button>
+          </form>
         </div>
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <Field label="Nom *" name="seller_name" value={form.seller_name} onChange={handleChange} error={errors.seller_name} />
-          <Field label="Téléphone" name="phone" value={form.phone} onChange={handleChange} error={errors.phone} />
-          <Field label="Email" name="email" type="email" value={form.email} onChange={handleChange} error={errors.email} />
-          <Field label="Canton *" name="canton" value={form.canton} onChange={handleChange} error={errors.canton} />
-          <Field label="Marque *" name="brand" value={form.brand} onChange={handleChange} error={errors.brand} />
-          <Field label="Modèle *" name="model" value={form.model} onChange={handleChange} error={errors.model} />
-          <Field label="Année *" name="year" type="number" value={form.year} onChange={handleChange} error={errors.year} />
-          <Field label="Kilométrage *" name="mileage" type="number" value={form.mileage} onChange={handleChange} error={errors.mileage} />
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Carburant *</label>
-            <select
-              name="fuel"
-              value={form.fuel}
-              onChange={handleChange}
-              className="w-full border border-gray-300 rounded px-3 py-2"
-              data-testid="select-fuel"
-            >
-              <option value="">--</option>
-              <option value="essence">Essence</option>
-              <option value="diesel">Diesel</option>
-              <option value="hybride">Hybride</option>
-              <option value="électrique">Électrique</option>
-              <option value="autre">Autre</option>
-            </select>
-            {errors.fuel && <p className="text-red-600 text-sm mt-1">{errors.fuel}</p>}
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Boîte de vitesses *</label>
-            <select
-              name="gearbox"
-              value={form.gearbox}
-              onChange={handleChange}
-              className="w-full border border-gray-300 rounded px-3 py-2"
-              data-testid="select-gearbox"
-            >
-              <option value="">--</option>
-              <option value="manuelle">Manuelle</option>
-              <option value="automatique">Automatique</option>
-            </select>
-            {errors.gearbox && <p className="text-red-600 text-sm mt-1">{errors.gearbox}</p>}
-          </div>
-
-          <Field label="Prix souhaité (CHF)" name="expected_price_chf" type="number" value={form.expected_price_chf} onChange={handleChange} error={errors.expected_price_chf} />
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Remarques</label>
-            <textarea
-              name="notes"
-              value={form.notes}
-              onChange={handleChange}
-              rows={3}
-              className="w-full border border-gray-300 rounded px-3 py-2"
-              data-testid="textarea-notes"
-            />
-          </div>
-
-          <div className="space-y-2">
-            <label className="flex items-start gap-2">
-              <input
-                type="checkbox"
-                name="accept_terms"
-                checked={form.accept_terms}
-                onChange={handleChange}
-                className="mt-1"
-                data-testid="checkbox-accept-terms"
-              />
-              <span className="text-sm text-gray-700">J'accepte les conditions générales *</span>
-            </label>
-            {errors.accept_terms && <p className="text-red-600 text-sm">{errors.accept_terms}</p>}
-
-            <label className="flex items-start gap-2">
-              <input
-                type="checkbox"
-                name="consent_contact"
-                checked={form.consent_contact}
-                onChange={handleChange}
-                className="mt-1"
-                data-testid="checkbox-consent-contact"
-              />
-              <span className="text-sm text-gray-700">Je consens à être contacté *</span>
-            </label>
-            {errors.consent_contact && <p className="text-red-600 text-sm">{errors.consent_contact}</p>}
-          </div>
-
-          {errors._general && <p className="text-red-600 text-sm">{errors._general}</p>}
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full bg-gray-900 text-white py-3 rounded font-medium disabled:opacity-50"
-            data-testid="button-submit"
-          >
-            {loading ? t(lang, "common.loading") : t(lang, "common.submit")}
-          </button>
-        </form>
       </div>
     </div>
   );
@@ -281,16 +270,16 @@ function Field({
 }) {
   return (
     <div>
-      <label className="block text-sm font-medium text-gray-700 mb-1">{label}</label>
+      <label className="block text-sm font-medium text-foreground mb-1">{label}</label>
       <input
         type={type}
         name={name}
         value={value}
         onChange={onChange}
-        className="w-full border border-gray-300 rounded px-3 py-2"
+        className="w-full border border-border rounded px-3 py-2 bg-background text-foreground"
         data-testid={`input-${name}`}
       />
-      {error && <p className="text-red-600 text-sm mt-1">{error}</p>}
+      {error && <p className="text-destructive text-sm mt-1">{error}</p>}
     </div>
   );
 }

@@ -1,28 +1,11 @@
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
+import TopBar from "@/components/TopBar";
 
 export default function Home() {
   return (
     <div className="min-h-screen bg-background flex flex-col">
-      <header className="sticky top-0 z-50 bg-background border-b px-4 py-3">
-        <div className="max-w-4xl mx-auto flex items-center justify-between gap-4">
-          <span className="font-semibold text-foreground" data-testid="text-logo">
-            AutoEvalSwiss
-          </span>
-          <div className="flex items-center gap-2 flex-wrap">
-            <Link href="/sell?lang=fr">
-              <Button size="sm" data-testid="button-header-start">
-                Start evaluation
-              </Button>
-            </Link>
-            <Link href="/admin">
-              <Button variant="ghost" size="sm" data-testid="button-header-admin">
-                Admin
-              </Button>
-            </Link>
-          </div>
-        </div>
-      </header>
+      <TopBar variant="public" lang="fr" />
 
       <main className="flex-1 flex items-center justify-center px-4 py-12">
         <div className="text-center max-w-md mx-auto">

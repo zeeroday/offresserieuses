@@ -38,5 +38,25 @@
     "internal_notes": "Note oday",
     "indicative_offer_chf": 15000,
     "files": []
+  },
+  {
+    "seller_name": "Darwich",
+    "phone": "076 753 9203",
+    "email": "darwichoday@gmail.com",
+    "canton": "Geneva",
+    "brand": "1200",
+    "model": "Bmw",
+    "year": 2005,
+    "mileage": 6000,
+    "fuel": "essence",
+    "gearbox": "manuelle",
+    "expected_price_chf": 5000,
+    "notes": "Remarque",
+    "id": "ad54f08b-e7ae-46ce-a52a-807d49e7fb81",
+    "created_at": "2025-12-26T19:34:40.876Z",
+    "status": "rejected",
+    "internal_notes": "Export",
+    "indicative_offer_chf": 0,
+    "files": []
   }
 ]
