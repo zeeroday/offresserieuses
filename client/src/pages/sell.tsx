@@ -25,6 +25,7 @@ const initialForm = {
   gearbox: "",
   expected_price_chf: "",
   notes: "",
+  last_inspection_date: "",
   accept_terms: false,
   consent_contact: false,
 };
@@ -37,6 +38,9 @@ export default function Sell() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
   const [successId, setSuccessId] = useState<string | null>(null);
+
+  const [carteGriseFiles, setCarteGriseFiles] = useState<File[]>([]);
+  const [vehiclePhotoFiles, setVehiclePhotoFiles] = useState<File[]>([]);
 
   function handleChange(e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) {
     const { name, value, type } = e.target;
@@ -51,6 +55,20 @@ export default function Sell() {
         delete next[name];
         return next;
       });
+    }
+  }
+
+  function handleCarteGriseChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const files = e.target.files;
+    if (files) {
+      setCarteGriseFiles(Array.from(files).slice(0, 2));
+    }
+  }
+
+  function handleVehiclePhotosChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const files = e.target.files;
+    if (files) {
+      setVehiclePhotoFiles(Array.from(files));
     }
   }
 
@@ -72,6 +90,7 @@ export default function Sell() {
       gearbox: form.gearbox,
       expected_price_chf: form.expected_price_chf ? Number(form.expected_price_chf) : undefined,
       notes: form.notes,
+      last_inspection_date: form.last_inspection_date || null,
       accept_terms: form.accept_terms,
       consent_contact: form.consent_contact,
     };
@@ -99,6 +118,8 @@ export default function Sell() {
     setForm(initialForm);
     setErrors({});
     setSuccessId(null);
+    setCarteGriseFiles([]);
+    setVehiclePhotoFiles([]);
   }
 
   if (successId) {
@@ -194,6 +215,8 @@ export default function Sell() {
               {errors.gearbox && <p className="text-destructive text-sm mt-1">{errors.gearbox}</p>}
             </div>
 
+            <Field label="Date de dernière expertise (optionnel)" name="last_inspection_date" type="date" value={form.last_inspection_date} onChange={handleChange} error={errors.last_inspection_date} />
+
             <Field label="Prix souhaité (CHF)" name="expected_price_chf" type="number" value={form.expected_price_chf} onChange={handleChange} error={errors.expected_price_chf} />
 
             <div>
@@ -206,6 +229,55 @@ export default function Sell() {
                 className="w-full border border-border rounded px-3 py-2 bg-background text-foreground"
                 data-testid="textarea-notes"
               />
+            </div>
+
+            <div className="border border-border rounded p-4 space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-foreground mb-1">
+                  Carte grise (1–2 fichiers: recto/verso)
+                </label>
+                <input
+                  type="file"
+                  multiple
+                  accept=".pdf,.jpg,.jpeg,.png"
+                  onChange={handleCarteGriseChange}
+                  className="w-full text-sm text-foreground file:mr-2 file:py-1 file:px-3 file:rounded file:border-0 file:text-sm file:bg-muted file:text-foreground"
+                  data-testid="input-carte-grise"
+                />
+                <p className="text-xs text-muted-foreground mt-1">
+                  Ajoutez 1 ou 2 fichiers. (Recto + verso si disponible)
+                </p>
+                {carteGriseFiles.length > 0 && (
+                  <p className="text-xs text-muted-foreground mt-1" data-testid="text-carte-grise-count">
+                    {carteGriseFiles.length} fichier(s): {carteGriseFiles.map(f => f.name).join(", ")}
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-foreground mb-1">
+                  Photos du véhicule (recommandé)
+                </label>
+                <input
+                  type="file"
+                  multiple
+                  accept="image/*"
+                  onChange={handleVehiclePhotosChange}
+                  className="w-full text-sm text-foreground file:mr-2 file:py-1 file:px-3 file:rounded file:border-0 file:text-sm file:bg-muted file:text-foreground"
+                  data-testid="input-vehicle-photos"
+                />
+                <ul className="text-xs text-muted-foreground mt-1 list-disc list-inside space-y-0.5">
+                  <li>Avant / arrière / côtés</li>
+                  <li>Intérieur</li>
+                  <li>Tableau de bord avec kilométrage</li>
+                  <li>Dégâts éventuels</li>
+                </ul>
+                {vehiclePhotoFiles.length > 0 && (
+                  <p className="text-xs text-muted-foreground mt-1" data-testid="text-vehicle-photos-count">
+                    {vehiclePhotoFiles.length} photo(s): {vehiclePhotoFiles.map(f => f.name).join(", ")}
+                  </p>
+                )}
+              </div>
             </div>
 
             <div className="space-y-2">
