@@ -36,7 +36,7 @@ export function setAdminCookie(res: Response): void {
   res.cookie(COOKIE_NAME, signed, {
     httpOnly: true,
     sameSite: "lax",
-    maxAge: 24 * 60 * 60 * 1000, // 1 day
+    maxAge: 24 * 60 * 60 * 1000,
   });
 }
 
