@@ -1,36 +1,72 @@
-# AutoEvalSwiss
+# AutoEvalSwiss — Build Contract (Replit)
 
-## Product Information
-- **Product Name:** AutoEvalSwiss
-- **Description:** Vehicle valuation & purchase service
-- **Operator:** Operated by TED Automobile (Switzerland)
+## Product
+**Name:** AutoEvalSwiss  
+**Tagline:** Vehicle valuation & purchase service  
+**Operator (trust line):** Operated by TED Automobile (Switzerland)
 
-## Tech Stack
-- **Framework:** Vite + React (TypeScript)
-- **Routing:** wouter
-- **Styling:** Tailwind CSS
-- **Hosting:** Replit only (no Vercel)
+## Objectives (MVP)
+Digital intake + qualification + pricing interface:
+- Seller submits vehicle dossier
+- Admin reviews and sets indicative offer + status
+- Later: dossier PDF with links to uploads
 
-## MVP Principle
-1. **Intake** - Customer submits vehicle information
-2. **Admin Review** - Staff evaluates submission
-3. **Offer** - Customer receives valuation offer
+## Runtime
+- Replit only (NO Vercel)
 
-## Project Structure
-```
-client/
-├── src/
-│   ├── pages/          # Page components
-│   ├── components/     # Reusable UI components
-│   ├── App.tsx         # Main app with routing
-│   └── index.css       # Global styles
-server/
-├── routes.ts           # API endpoints
-└── storage.ts          # Data storage
-shared/
-└── schema.ts           # Shared types
-```
+## Stack (Current)
+- Frontend: Vite + React + TypeScript
+- Backend: Node server in `server/`
+- Styling: Tailwind (already present)
+- Persistence (MVP): JSON file `server/storage/submissions.json`
+- AI: none in MVP
 
-## Development
-- Run: `npm run dev`
-- Frontend binds to port 5000
+## Languages (FR / EN / DE)
+- Default: FR
+- Supported: FR / EN / DE
+- MVP i18n: dictionary-based (no library)
+- Admin UI: EN only for MVP
+
+## Screens (MVP)
+Frontend:
+- /         landing
+- /sell     intake (FR/EN/DE)
+- /admin    login + list (EN)
+- /admin/:id detail + update (EN)
+
+Backend API:
+- POST /api/submit
+- POST /api/admin/login
+- POST /api/admin/logout
+- GET  /api/admin/submissions
+- GET  /api/admin/submissions/:id
+- POST /api/admin/submissions/:id
+
+## Data contract (shared)
+Create `shared/types.ts`:
+- Status: "new" | "reviewing" | "offered" | "rejected"
+- Submission + FileRef (as defined in previous messages)
+
+## Store abstraction (must)
+Create `server/storage/store.ts`:
+interface Store {
+  listSubmissions(): Promise<Submission[]>
+  getSubmission(id: string): Promise<Submission | null>
+  createSubmission(input: Submission): Promise<void>
+  updateSubmission(id: string, patch: Partial<Submission>): Promise<void>
+  addFile(file: FileRef): Promise<void>
+}
+Rule: API routes must only use Store (no direct JSON touching).
+
+## Admin auth (MVP)
+Env:
+- ADMIN_PASSWORD
+- ADMIN_SESSION_SECRET
+Cookie: admin_session (httpOnly, signed)
+
+## Prompting protocol (low energy)
+- No deployment
+- No Vercel mention
+- Touch only allowed files
+- No new dependencies
+- Output only changed files + REPORT
