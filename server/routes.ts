@@ -1,7 +1,8 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { createSubmission } from "./storage/store";
+import { createSubmission, listSubmissions } from "./storage/store";
+import { checkPassword, setAdminCookie, clearAdminCookie, requireAdmin } from "./adminAuth";
 import type { Fuel, Gearbox } from "../shared/types";
 
 const VALID_FUELS: Fuel[] = ["essence", "diesel", "hybride", "électrique", "autre"];
@@ -93,6 +94,29 @@ export async function registerRoutes(
     } catch {
       return res.status(500).json({ error: "storage_failed" });
     }
+  });
+
+  // Admin login
+  app.post("/api/admin/login", (req, res) => {
+    const { password } = req.body || {};
+    if (checkPassword(password)) {
+      setAdminCookie(res);
+      return res.status(200).json({ ok: true });
+    }
+    return res.status(401).json({ ok: false });
+  });
+
+  // Admin logout
+  app.post("/api/admin/logout", (req, res) => {
+    clearAdminCookie(res);
+    return res.status(200).json({ ok: true });
+  });
+
+  // Admin list submissions
+  app.get("/api/admin/submissions", (req, res) => {
+    if (!requireAdmin(req, res)) return;
+    const submissions = listSubmissions();
+    return res.status(200).json(submissions);
   });
 
   return httpServer;
