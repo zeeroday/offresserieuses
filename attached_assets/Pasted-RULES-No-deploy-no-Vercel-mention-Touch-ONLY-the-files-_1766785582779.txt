@@ -1,0 +1,62 @@
+RULES:
+- No deploy, no Vercel mention.
+- Touch ONLY the files listed.
+- Use multer (already installed). Do NOT add new dependencies.
+- Do NOT write JSON directly; use the store module only.
+- Output ONLY changed files + REPORT.
+
+GOAL:
+Implement backend uploads for an existing submission:
+- Save uploaded files to disk under server/storage/uploads/<submissionId>/
+- Append file metadata to submission.files[] via the store
+
+FILES (only):
+- shared/types.ts
+- server/storage/store.ts
+- server/routes.ts
+
+TASKS:
+1) shared/types.ts
+   - Ensure FileRef exists with:
+     id: string
+     kind: "registration_photo" | "registration_pdf" | "vehicle_photo"
+     name: string
+     mime: string
+     size: number
+     path: string
+     created_at: string
+
+2) server/storage/store.ts
+   - Add function addFiles(submissionId: string, newFiles: FileRef[]): Submission | null
+     - returns updated submission or null if not found
+     - appends to submission.files array
+     - persists using existing atomic write logic
+
+3) server/routes.ts
+   - Add route: POST /api/submissions/:id/upload
+   - Use multer with disk storage:
+     - destination: server/storage/uploads/<id> (mkdirp)
+     - filename: <timestamp>_<sanitizedOriginalName>
+   - Accept multipart/form-data:
+     - field "kind" (required): registration_photo | registration_pdf | vehicle_photo
+     - field "files" (one or many)
+   - Validate:
+     - kind must be one of the 3 values
+     - if kind=registration_pdf: only allow application/pdf
+     - if kind ends with _photo: only allow image/*
+     - max files per request: 10
+     - max size per file: 8MB (reject with 400)
+   - If submission not found -> 404 {error:"not_found"}
+   - On success: create FileRef entries (use crypto.randomUUID()) and store.addFiles(id, fileRefs)
+   - Respond: 200 {ok:true, files:fileRefs}
+   - Errors:
+     - invalid request -> 400 {error:"invalid_request"}
+     - storage failure -> 500 {error:"storage_failed"}
+
+REPORT:
+REPORT
+- Step: U1/3
+- Goal: Backend upload endpoint + disk storage + FileRef persistence
+- Files changed:
+- How to test (3 bullets):
+- Known TODOs:

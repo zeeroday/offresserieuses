@@ -4,13 +4,15 @@ export type Fuel = "essence" | "diesel" | "hybride" | "électrique" | "autre";
 
 export type Gearbox = "manuelle" | "automatique";
 
-export type FileKind = "carte_grise" | "photo" | "pdf";
+export type FileKind = "registration_photo" | "registration_pdf" | "vehicle_photo";
 
 export interface FileRef {
   id: string;
-  submission_id: string;
   kind: FileKind;
-  url: string;
+  name: string;
+  mime: string;
+  size: number;
+  path: string;
   created_at: string;
 }
 

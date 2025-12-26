@@ -70,12 +70,14 @@ export function updateSubmission(id: string, patch: Partial<Submission>): Submis
   return data[index];
 }
 
-export function addFile(file: FileRef): FileRef {
+export function addFiles(submissionId: string, newFiles: FileRef[]): Submission | null {
   const data = readData();
-  const index = data.findIndex((s) => s.id === file.submission_id);
-  if (index === -1) throw new Error("Submission not found");
-  if (!data[index].files) data[index].files = [];
-  data[index].files!.push(file);
+  const index = data.findIndex((s) => s.id === submissionId);
+  if (index === -1) return null;
+  if (!data[index].files) {
+    data[index].files = [];
+  }
+  data[index].files!.push(...newFiles);
   writeData(data);
-  return file;
+  return data[index];
 }

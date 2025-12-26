@@ -1,14 +1,25 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
+import { existsSync, mkdirSync } from "fs";
+import { resolve } from "path";
+import multer from "multer";
 import { storage } from "./storage";
-import { createSubmission, listSubmissions, getSubmission, updateSubmission } from "./storage/store";
+import { createSubmission, listSubmissions, getSubmission, updateSubmission, addFiles } from "./storage/store";
 import { checkPassword, setAdminCookie, clearAdminCookie, requireAdmin } from "./adminAuth";
 import { buildSubmissionPdf } from "./pdf";
-import type { Fuel, Gearbox, Status } from "../shared/types";
+import type { Fuel, Gearbox, Status, FileRef, FileKind } from "../shared/types";
 
 const VALID_FUELS: Fuel[] = ["essence", "diesel", "hybride", "électrique", "autre"];
 const VALID_GEARBOXES: Gearbox[] = ["manuelle", "automatique"];
 const VALID_STATUSES: Status[] = ["new", "reviewing", "offered", "rejected"];
+const VALID_KINDS: FileKind[] = ["registration_photo", "registration_pdf", "vehicle_photo"];
+
+const MAX_FILE_SIZE = 8 * 1024 * 1024;
+const MAX_FILES = 10;
+
+function sanitizeFilename(name: string): string {
+  return name.replace(/[^a-zA-Z0-9._-]/g, "_").substring(0, 100);
+}
 
 export async function registerRoutes(
   httpServer: Server,
@@ -213,6 +224,98 @@ export async function registerRoutes(
     } catch {
       return res.status(500).json({ error: "pdf_generation_failed" });
     }
+  });
+
+  // File upload for submissions
+  app.post("/api/submissions/:id/upload", (req, res) => {
+    const submissionId = req.params.id;
+    const submission = getSubmission(submissionId);
+    if (!submission) {
+      return res.status(404).json({ error: "not_found" });
+    }
+
+    const uploadDir = resolve(process.cwd(), "server", "storage", "uploads", submissionId);
+    if (!existsSync(uploadDir)) {
+      mkdirSync(uploadDir, { recursive: true });
+    }
+
+    const multerStorage = multer.diskStorage({
+      destination: (_req, _file, cb) => {
+        cb(null, uploadDir);
+      },
+      filename: (_req, file, cb) => {
+        const timestamp = Date.now();
+        const sanitized = sanitizeFilename(file.originalname);
+        cb(null, `${timestamp}_${sanitized}`);
+      },
+    });
+
+    const upload = multer({
+      storage: multerStorage,
+      limits: {
+        fileSize: MAX_FILE_SIZE,
+        files: MAX_FILES,
+      },
+      fileFilter: (_req, file, cb) => {
+        const kind = _req.body?.kind as string;
+        if (kind === "registration_pdf") {
+          if (file.mimetype !== "application/pdf") {
+            cb(new Error("Only PDF allowed for registration_pdf"));
+            return;
+          }
+        } else if (kind === "registration_photo" || kind === "vehicle_photo") {
+          if (!file.mimetype.startsWith("image/")) {
+            cb(new Error("Only images allowed for photo uploads"));
+            return;
+          }
+        }
+        cb(null, true);
+      },
+    }).array("files", MAX_FILES);
+
+    upload(req, res, (err) => {
+      if (err) {
+        if (err instanceof multer.MulterError) {
+          if (err.code === "LIMIT_FILE_SIZE") {
+            return res.status(400).json({ error: "invalid_request", message: "File too large (max 8MB)" });
+          }
+          if (err.code === "LIMIT_FILE_COUNT") {
+            return res.status(400).json({ error: "invalid_request", message: "Too many files (max 10)" });
+          }
+        }
+        return res.status(400).json({ error: "invalid_request", message: err.message });
+      }
+
+      const kind = req.body?.kind as string;
+      if (!kind || !VALID_KINDS.includes(kind as FileKind)) {
+        return res.status(400).json({ error: "invalid_request", message: "kind must be registration_photo, registration_pdf, or vehicle_photo" });
+      }
+
+      const files = req.files as Express.Multer.File[];
+      if (!files || files.length === 0) {
+        return res.status(400).json({ error: "invalid_request", message: "No files provided" });
+      }
+
+      const fileRefs: FileRef[] = files.map((f) => ({
+        id: crypto.randomUUID(),
+        kind: kind as FileKind,
+        name: f.originalname,
+        mime: f.mimetype,
+        size: f.size,
+        path: f.path,
+        created_at: new Date().toISOString(),
+      }));
+
+      try {
+        const updated = addFiles(submissionId, fileRefs);
+        if (!updated) {
+          return res.status(500).json({ error: "storage_failed" });
+        }
+        return res.status(200).json({ ok: true, files: fileRefs });
+      } catch {
+        return res.status(500).json({ error: "storage_failed" });
+      }
+    });
   });
 
   return httpServer;
