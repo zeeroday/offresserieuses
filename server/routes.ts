@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { createSubmission, listSubmissions, getSubmission, updateSubmission } from "./storage/store";
 import { checkPassword, setAdminCookie, clearAdminCookie, requireAdmin } from "./adminAuth";
+import { buildSubmissionPdf } from "./pdf";
 import type { Fuel, Gearbox, Status } from "../shared/types";
 
 const VALID_FUELS: Fuel[] = ["essence", "diesel", "hybride", "électrique", "autre"];
@@ -181,6 +182,25 @@ export async function registerRoutes(
 
     updateSubmission(req.params.id, patch);
     return res.status(200).json({ ok: true });
+  });
+
+  // Admin download submission PDF
+  app.get("/api/admin/submissions/:id/pdf", async (req, res) => {
+    if (!requireAdmin(req, res)) return;
+
+    const submission = getSubmission(req.params.id);
+    if (!submission) {
+      return res.status(404).json({ error: "not_found" });
+    }
+
+    try {
+      const pdfBuffer = await buildSubmissionPdf(submission);
+      res.setHeader("Content-Type", "application/pdf");
+      res.setHeader("Content-Disposition", `attachment; filename="AutoEvalSwiss_${submission.id}.pdf"`);
+      return res.send(pdfBuffer);
+    } catch {
+      return res.status(500).json({ error: "pdf_generation_failed" });
+    }
   });
 
   return httpServer;
