@@ -140,5 +140,26 @@
     "internal_notes": null,
     "indicative_offer_chf": null,
     "files": []
+  },
+  {
+    "seller_name": "kaddour",
+    "phone": "07673648201",
+    "email": "kaddour@gmail.com",
+    "canton": "geneve",
+    "brand": "porshe",
+    "model": "cayenne",
+    "year": 2000,
+    "mileage": 150000,
+    "fuel": "diesel",
+    "gearbox": "manuelle",
+    "expected_price_chf": 1000000,
+    "notes": null,
+    "last_inspection_date": "2025-12-28",
+    "id": "cb3178cc-3e33-4b7a-a1a2-96b58c7ff696",
+    "created_at": "2025-12-26T21:35:42.257Z",
+    "status": "offered",
+    "internal_notes": "besoin d'expertise",
+    "indicative_offer_chf": 100000,
+    "files": []
   }
 ]
