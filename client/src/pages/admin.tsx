@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
+import { Link } from "wouter";
 import type { Submission } from "../../../shared/types";
 
 export default function Admin() {
@@ -138,6 +139,7 @@ export default function Admin() {
                       <th className="px-2 py-2 text-left border-b border-border">Year</th>
                       <th className="px-2 py-2 text-left border-b border-border">Mileage</th>
                       <th className="px-2 py-2 text-left border-b border-border">Seller</th>
+                      <th className="px-2 py-2 text-left border-b border-border"></th>
                     </tr>
                   </thead>
                   <tbody>
@@ -150,6 +152,15 @@ export default function Admin() {
                         <td className="px-2 py-2">{sub.year}</td>
                         <td className="px-2 py-2">{sub.mileage.toLocaleString()} km</td>
                         <td className="px-2 py-2">{sub.seller_name}</td>
+                        <td className="px-2 py-2">
+                          <Link
+                            href={`/admin/${sub.id}`}
+                            className="text-primary underline"
+                            data-testid={`link-open-${sub.id}`}
+                          >
+                            Open
+                          </Link>
+                        </td>
                       </tr>
                     ))}
                   </tbody>
