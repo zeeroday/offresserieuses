@@ -78,5 +78,25 @@
     "internal_notes": null,
     "indicative_offer_chf": null,
     "files": []
+  },
+  {
+    "seller_name": "Amer",
+    "phone": "076 753 9203",
+    "email": "darwichoday@gmail.com",
+    "canton": "Geneve",
+    "brand": "Mercedes",
+    "model": "Amg20",
+    "year": 2016,
+    "mileage": 5000,
+    "fuel": "diesel",
+    "gearbox": "manuelle",
+    "expected_price_chf": 3000,
+    "notes": null,
+    "id": "77561d07-f269-4833-82ed-adf3dbd83575",
+    "created_at": "2025-12-26T20:33:05.618Z",
+    "status": "new",
+    "internal_notes": null,
+    "indicative_offer_chf": null,
+    "files": []
   }
 ]

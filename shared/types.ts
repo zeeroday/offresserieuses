@@ -32,5 +32,6 @@ export interface Submission {
   notes?: string | null;
   internal_notes?: string | null;
   indicative_offer_chf?: number | null;
+  last_inspection_date?: string | null;
   files?: FileRef[];
 }

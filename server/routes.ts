@@ -64,6 +64,17 @@ export async function registerRoutes(
       errors.gearbox = "Boîte de vitesses requise";
     }
 
+    // last_inspection_date validation
+    let lastInspectionDate: string | null = null;
+    if (body.last_inspection_date !== undefined && body.last_inspection_date !== null && body.last_inspection_date !== "") {
+      const dateStr = String(body.last_inspection_date);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+        errors.last_inspection_date = "Invalid date format (YYYY-MM-DD)";
+      } else {
+        lastInspectionDate = dateStr;
+      }
+    }
+
     // Terms
     if (body.accept_terms !== true) {
       errors.accept_terms = "Vous devez accepter les conditions";
@@ -90,6 +101,7 @@ export async function registerRoutes(
         gearbox: body.gearbox,
         expected_price_chf: body.expected_price_chf ? Number(body.expected_price_chf) : null,
         notes: body.notes?.trim() || null,
+        last_inspection_date: lastInspectionDate,
       });
 
       return res.status(200).json({ id: submission.id });
