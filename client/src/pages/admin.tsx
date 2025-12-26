@@ -1,10 +1,42 @@
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
+import type { Submission } from "../../../shared/types";
 
 export default function Admin() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [loggedIn, setLoggedIn] = useState(false);
+  const [submissions, setSubmissions] = useState<Submission[]>([]);
+  const [listLoading, setListLoading] = useState(false);
+
+  const fetchSubmissions = useCallback(async () => {
+    setListLoading(true);
+    try {
+      const res = await fetch("/api/admin/submissions", {
+        credentials: "include",
+      });
+      if (res.status === 401) {
+        setLoggedIn(false);
+        setSubmissions([]);
+        setError("Session expired, please login again.");
+        return;
+      }
+      if (res.ok) {
+        const data = await res.json();
+        setSubmissions(data);
+      }
+    } catch {
+      setError("Network error");
+    } finally {
+      setListLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (loggedIn) {
+      fetchSubmissions();
+    }
+  }, [loggedIn, fetchSubmissions]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -21,6 +53,7 @@ export default function Admin() {
       const data = await res.json();
       if (res.ok && data.ok) {
         setLoggedIn(true);
+        setPassword("");
       } else {
         setError("Invalid password");
       }
@@ -31,9 +64,31 @@ export default function Admin() {
     }
   }
 
+  async function handleLogout() {
+    try {
+      await fetch("/api/admin/logout", {
+        method: "POST",
+        credentials: "include",
+      });
+    } catch {
+      // ignore
+    }
+    setLoggedIn(false);
+    setSubmissions([]);
+    setError("");
+  }
+
+  function formatDate(iso: string) {
+    try {
+      return new Date(iso).toLocaleDateString("en-GB");
+    } catch {
+      return iso;
+    }
+  }
+
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <div className="max-w-md mx-auto px-4 py-8">
+      <div className="max-w-4xl mx-auto px-4 py-8">
         <h1 className="text-2xl font-bold mb-1" data-testid="text-admin-title">
           Admin — AutoEvalSwiss
         </h1>
@@ -41,12 +96,69 @@ export default function Admin() {
           TED Automobile (Switzerland)
         </p>
 
+        {error && (
+          <p className="text-destructive text-sm mb-4" data-testid="text-admin-error">
+            {error}
+          </p>
+        )}
+
         {loggedIn ? (
-          <div className="p-4 rounded-md bg-muted" data-testid="text-admin-logged-in">
-            <p>Logged in successfully.</p>
+          <div>
+            <div className="flex flex-wrap items-center gap-2 mb-4">
+              <button
+                onClick={fetchSubmissions}
+                disabled={listLoading}
+                className="py-2 px-4 bg-secondary text-secondary-foreground rounded-md font-medium disabled:opacity-50"
+                data-testid="button-admin-refresh"
+              >
+                {listLoading ? "..." : "Refresh"}
+              </button>
+              <button
+                onClick={handleLogout}
+                className="py-2 px-4 bg-destructive text-destructive-foreground rounded-md font-medium"
+                data-testid="button-admin-logout"
+              >
+                Logout
+              </button>
+            </div>
+
+            {submissions.length === 0 ? (
+              <p className="text-muted-foreground" data-testid="text-no-submissions">
+                No submissions yet.
+              </p>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm border border-border" data-testid="table-submissions">
+                  <thead className="bg-muted">
+                    <tr>
+                      <th className="px-2 py-2 text-left border-b border-border">Date</th>
+                      <th className="px-2 py-2 text-left border-b border-border">Status</th>
+                      <th className="px-2 py-2 text-left border-b border-border">Canton</th>
+                      <th className="px-2 py-2 text-left border-b border-border">Vehicle</th>
+                      <th className="px-2 py-2 text-left border-b border-border">Year</th>
+                      <th className="px-2 py-2 text-left border-b border-border">Mileage</th>
+                      <th className="px-2 py-2 text-left border-b border-border">Seller</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {submissions.map((sub) => (
+                      <tr key={sub.id} className="border-b border-border" data-testid={`row-submission-${sub.id}`}>
+                        <td className="px-2 py-2">{formatDate(sub.created_at)}</td>
+                        <td className="px-2 py-2">{sub.status}</td>
+                        <td className="px-2 py-2">{sub.canton}</td>
+                        <td className="px-2 py-2">{sub.brand} {sub.model}</td>
+                        <td className="px-2 py-2">{sub.year}</td>
+                        <td className="px-2 py-2">{sub.mileage.toLocaleString()} km</td>
+                        <td className="px-2 py-2">{sub.seller_name}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} className="space-y-4 max-w-md">
             <div>
               <label htmlFor="password" className="block text-sm font-medium mb-1">
                 Password
@@ -62,12 +174,6 @@ export default function Admin() {
                 autoComplete="current-password"
               />
             </div>
-
-            {error && (
-              <p className="text-destructive text-sm" data-testid="text-admin-error">
-                {error}
-              </p>
-            )}
 
             <button
               type="submit"
