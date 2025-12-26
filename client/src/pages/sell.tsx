@@ -171,6 +171,59 @@ export default function Sell() {
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="border border-border rounded p-4 space-y-4 mb-2">
+              <p className="text-sm text-muted-foreground" data-testid="text-upload-hint">
+                Recommandé: ajoutez votre carte grise pour accélérer l'estimation. (Remplissage automatique bientôt)
+              </p>
+
+              <div>
+                <label className="block text-sm font-medium text-foreground mb-1">
+                  Carte grise (1–2 fichiers: recto/verso)
+                </label>
+                <input
+                  type="file"
+                  multiple
+                  accept=".pdf,.jpg,.jpeg,.png"
+                  onChange={handleCarteGriseChange}
+                  className="w-full text-sm text-foreground file:mr-2 file:py-1 file:px-3 file:rounded file:border-0 file:text-sm file:bg-muted file:text-foreground"
+                  data-testid="input-carte-grise"
+                />
+                <p className="text-xs text-muted-foreground mt-1">
+                  Ajoutez 1 ou 2 fichiers. (Recto + verso si disponible)
+                </p>
+                {carteGriseFiles.length > 0 && (
+                  <p className="text-xs text-muted-foreground mt-1" data-testid="text-carte-grise-count">
+                    {carteGriseFiles.length} fichier(s): {carteGriseFiles.map(f => f.name).join(", ")}
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-foreground mb-1">
+                  Photos du véhicule (recommandé)
+                </label>
+                <input
+                  type="file"
+                  multiple
+                  accept="image/*"
+                  onChange={handleVehiclePhotosChange}
+                  className="w-full text-sm text-foreground file:mr-2 file:py-1 file:px-3 file:rounded file:border-0 file:text-sm file:bg-muted file:text-foreground"
+                  data-testid="input-vehicle-photos"
+                />
+                <ul className="text-xs text-muted-foreground mt-1 list-disc list-inside space-y-0.5">
+                  <li>Avant / arrière / côtés</li>
+                  <li>Intérieur</li>
+                  <li>Tableau de bord avec kilométrage</li>
+                  <li>Dégâts éventuels</li>
+                </ul>
+                {vehiclePhotoFiles.length > 0 && (
+                  <p className="text-xs text-muted-foreground mt-1" data-testid="text-vehicle-photos-count">
+                    {vehiclePhotoFiles.length} photo(s): {vehiclePhotoFiles.map(f => f.name).join(", ")}
+                  </p>
+                )}
+              </div>
+            </div>
+
             <Field label="Nom *" name="seller_name" value={form.seller_name} onChange={handleChange} error={errors.seller_name} />
             <Field label="Téléphone" name="phone" value={form.phone} onChange={handleChange} error={errors.phone} />
             <Field label="Email" name="email" type="email" value={form.email} onChange={handleChange} error={errors.email} />
@@ -229,55 +282,6 @@ export default function Sell() {
                 className="w-full border border-border rounded px-3 py-2 bg-background text-foreground"
                 data-testid="textarea-notes"
               />
-            </div>
-
-            <div className="border border-border rounded p-4 space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-foreground mb-1">
-                  Carte grise (1–2 fichiers: recto/verso)
-                </label>
-                <input
-                  type="file"
-                  multiple
-                  accept=".pdf,.jpg,.jpeg,.png"
-                  onChange={handleCarteGriseChange}
-                  className="w-full text-sm text-foreground file:mr-2 file:py-1 file:px-3 file:rounded file:border-0 file:text-sm file:bg-muted file:text-foreground"
-                  data-testid="input-carte-grise"
-                />
-                <p className="text-xs text-muted-foreground mt-1">
-                  Ajoutez 1 ou 2 fichiers. (Recto + verso si disponible)
-                </p>
-                {carteGriseFiles.length > 0 && (
-                  <p className="text-xs text-muted-foreground mt-1" data-testid="text-carte-grise-count">
-                    {carteGriseFiles.length} fichier(s): {carteGriseFiles.map(f => f.name).join(", ")}
-                  </p>
-                )}
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-foreground mb-1">
-                  Photos du véhicule (recommandé)
-                </label>
-                <input
-                  type="file"
-                  multiple
-                  accept="image/*"
-                  onChange={handleVehiclePhotosChange}
-                  className="w-full text-sm text-foreground file:mr-2 file:py-1 file:px-3 file:rounded file:border-0 file:text-sm file:bg-muted file:text-foreground"
-                  data-testid="input-vehicle-photos"
-                />
-                <ul className="text-xs text-muted-foreground mt-1 list-disc list-inside space-y-0.5">
-                  <li>Avant / arrière / côtés</li>
-                  <li>Intérieur</li>
-                  <li>Tableau de bord avec kilométrage</li>
-                  <li>Dégâts éventuels</li>
-                </ul>
-                {vehiclePhotoFiles.length > 0 && (
-                  <p className="text-xs text-muted-foreground mt-1" data-testid="text-vehicle-photos-count">
-                    {vehiclePhotoFiles.length} photo(s): {vehiclePhotoFiles.map(f => f.name).join(", ")}
-                  </p>
-                )}
-              </div>
             </div>
 
             <div className="space-y-2">
