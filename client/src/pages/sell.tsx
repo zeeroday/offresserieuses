@@ -31,6 +31,38 @@ const initialForm = {
   consent_contact: false,
 };
 
+type UploadStatus = "pending" | "uploading" | "done" | "error" | "skipped";
+
+interface UploadState {
+  status: UploadStatus;
+  errorText?: string;
+}
+
+async function uploadKind(
+  submissionId: string,
+  kind: string,
+  files: File[]
+): Promise<{ ok: boolean; status?: number; text?: string }> {
+  const formData = new FormData();
+  formData.set("kind", kind);
+  for (const file of files) {
+    formData.append("files", file);
+  }
+  try {
+    const res = await fetch(`/api/submissions/${submissionId}/upload`, {
+      method: "POST",
+      body: formData,
+    });
+    if (res.ok) {
+      return { ok: true };
+    }
+    const text = await res.text();
+    return { ok: false, status: res.status, text };
+  } catch (err) {
+    return { ok: false, status: 0, text: String(err) };
+  }
+}
+
 export default function Sell() {
   const search = useSearch();
   const lang = getLangFromSearch(search);
@@ -45,6 +77,10 @@ export default function Sell() {
   const [carteGrisePdf, setCarteGrisePdf] = useState<File | null>(null);
   const [vehiclePhotoFiles, setVehiclePhotoFiles] = useState<File[]>([]);
   const [vehiclePhotoWarning, setVehiclePhotoWarning] = useState(false);
+
+  const [uploadRegPhoto, setUploadRegPhoto] = useState<UploadState>({ status: "pending" });
+  const [uploadRegPdf, setUploadRegPdf] = useState<UploadState>({ status: "pending" });
+  const [uploadVehicle, setUploadVehicle] = useState<UploadState>({ status: "pending" });
 
   const carteGriseCameraRef = useRef<HTMLInputElement>(null);
   const carteGriseGalleryRef = useRef<HTMLInputElement>(null);
@@ -122,10 +158,51 @@ export default function Sell() {
     setVehiclePhotoWarning(false);
   }
 
+  async function runUploads(submissionId: string, retryOnly: boolean = false) {
+    if (carteGrisePhotos.length > 0 && (!retryOnly || uploadRegPhoto.status === "error")) {
+      setUploadRegPhoto({ status: "uploading" });
+      const result = await uploadKind(submissionId, "registration_photo", carteGrisePhotos);
+      if (result.ok) {
+        setUploadRegPhoto({ status: "done" });
+      } else {
+        setUploadRegPhoto({ status: "error", errorText: `${result.status}: ${result.text}` });
+      }
+    } else if (carteGrisePhotos.length === 0 && !retryOnly) {
+      setUploadRegPhoto({ status: "skipped" });
+    }
+
+    if (carteGrisePdf && (!retryOnly || uploadRegPdf.status === "error")) {
+      setUploadRegPdf({ status: "uploading" });
+      const result = await uploadKind(submissionId, "registration_pdf", [carteGrisePdf]);
+      if (result.ok) {
+        setUploadRegPdf({ status: "done" });
+      } else {
+        setUploadRegPdf({ status: "error", errorText: `${result.status}: ${result.text}` });
+      }
+    } else if (!carteGrisePdf && !retryOnly) {
+      setUploadRegPdf({ status: "skipped" });
+    }
+
+    if (vehiclePhotoFiles.length > 0 && (!retryOnly || uploadVehicle.status === "error")) {
+      setUploadVehicle({ status: "uploading" });
+      const result = await uploadKind(submissionId, "vehicle_photo", vehiclePhotoFiles);
+      if (result.ok) {
+        setUploadVehicle({ status: "done" });
+      } else {
+        setUploadVehicle({ status: "error", errorText: `${result.status}: ${result.text}` });
+      }
+    } else if (vehiclePhotoFiles.length === 0 && !retryOnly) {
+      setUploadVehicle({ status: "skipped" });
+    }
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
     setErrors({});
+    setUploadRegPhoto({ status: "pending" });
+    setUploadRegPdf({ status: "pending" });
+    setUploadVehicle({ status: "pending" });
 
     const payload = {
       seller_name: form.seller_name,
@@ -156,11 +233,18 @@ export default function Sell() {
         setErrors(data.errors);
       } else if (data.id) {
         setSuccessId(data.id);
+        runUploads(data.id);
       }
     } catch {
       setErrors({ _general: "Network error" });
     } finally {
       setLoading(false);
+    }
+  }
+
+  function handleRetry() {
+    if (successId) {
+      runUploads(successId, true);
     }
   }
 
@@ -173,6 +257,33 @@ export default function Sell() {
     setCarteGrisePdf(null);
     setVehiclePhotoFiles([]);
     setVehiclePhotoWarning(false);
+    setUploadRegPhoto({ status: "pending" });
+    setUploadRegPdf({ status: "pending" });
+    setUploadVehicle({ status: "pending" });
+  }
+
+  const hasAnyError = uploadRegPhoto.status === "error" || uploadRegPdf.status === "error" || uploadVehicle.status === "error";
+
+  function renderUploadStatus(label: string, state: UploadState, testId: string) {
+    return (
+      <div className="text-sm" data-testid={testId}>
+        <span className="font-medium">{label}:</span>{" "}
+        {state.status === "pending" && <span className="text-muted-foreground">En attente</span>}
+        {state.status === "uploading" && <span className="text-blue-600 dark:text-blue-400">Envoi en cours...</span>}
+        {state.status === "done" && <span className="text-green-600 dark:text-green-400">Terminé</span>}
+        {state.status === "skipped" && <span className="text-muted-foreground">Aucun fichier</span>}
+        {state.status === "error" && (
+          <span className="text-destructive">
+            Erreur
+            {state.errorText && (
+              <pre className="text-xs mt-1 p-2 bg-destructive/10 rounded overflow-x-auto whitespace-pre-wrap">
+                {state.errorText}
+              </pre>
+            )}
+          </span>
+        )}
+      </div>
+    );
   }
 
   if (successId) {
@@ -192,6 +303,25 @@ export default function Sell() {
                 {successId}
               </p>
             </div>
+
+            <div className="bg-muted border border-border rounded p-4 mb-6 text-left" data-testid="panel-uploads">
+              <h3 className="font-medium text-foreground mb-3">Envoi des fichiers</h3>
+              <div className="space-y-2">
+                {renderUploadStatus("Carte grise (photos)", uploadRegPhoto, "upload-status-reg-photo")}
+                {renderUploadStatus("Carte grise (PDF)", uploadRegPdf, "upload-status-reg-pdf")}
+                {renderUploadStatus("Photos du véhicule", uploadVehicle, "upload-status-vehicle")}
+              </div>
+              {hasAnyError && (
+                <button
+                  onClick={handleRetry}
+                  className="mt-4 bg-destructive text-destructive-foreground px-4 py-2 rounded text-sm"
+                  data-testid="button-retry-upload"
+                >
+                  Réessayer l'envoi
+                </button>
+              )}
+            </div>
+
             <button
               onClick={handleReset}
               className="bg-foreground text-background px-6 py-2 rounded"
