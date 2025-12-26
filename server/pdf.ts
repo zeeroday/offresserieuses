@@ -1,6 +1,28 @@
 import PDFDocument from "pdfkit";
 import type { Submission } from "../shared/types";
 
+const FUEL_MAP: Record<string, string> = {
+  essence: "Gasoline",
+  diesel: "Diesel",
+  hybride: "Hybrid",
+  électrique: "Electric",
+  electrique: "Electric",
+  autre: "Other",
+};
+
+const GEARBOX_MAP: Record<string, string> = {
+  manuelle: "Manual",
+  automatique: "Automatic",
+};
+
+function normalizeFuel(fuel: string): string {
+  return FUEL_MAP[fuel.toLowerCase()] || fuel;
+}
+
+function normalizeGearbox(gearbox: string): string {
+  return GEARBOX_MAP[gearbox.toLowerCase()] || gearbox;
+}
+
 export function buildSubmissionPdf(submission: Submission): Promise<Buffer> {
   return new Promise((resolve, reject) => {
     const doc = new PDFDocument({ size: "A4", margin: 50 });
@@ -50,8 +72,8 @@ export function buildSubmissionPdf(submission: Submission): Promise<Buffer> {
     doc.text(`Model: ${val(submission.model)}`);
     doc.text(`Year: ${val(submission.year)}`);
     doc.text(`Mileage: ${submission.mileage ? submission.mileage.toLocaleString() + " km" : "-"}`);
-    doc.text(`Fuel: ${val(submission.fuel)}`);
-    doc.text(`Gearbox: ${val(submission.gearbox)}`);
+    doc.text(`Fuel: ${normalizeFuel(submission.fuel)}`);
+    doc.text(`Gearbox: ${normalizeGearbox(submission.gearbox)}`);
     doc.moveDown(1);
 
     doc.fontSize(14).text("Customer", { underline: true });
@@ -69,18 +91,15 @@ export function buildSubmissionPdf(submission: Submission): Promise<Buffer> {
     doc.text(`Internal Notes: ${val(submission.internal_notes)}`);
     doc.moveDown(1);
 
+    doc.fontSize(14).text("Files", { underline: true });
+    doc.moveDown(0.5);
+    doc.fontSize(11);
     if (submission.files && submission.files.length > 0) {
-      doc.fontSize(14).text("Files", { underline: true });
-      doc.moveDown(0.5);
-      doc.fontSize(11);
       for (const file of submission.files) {
-        doc.text(`${file.kind}: ${file.url}`);
+        doc.text(`- ${file.kind}: ${file.url}`);
       }
     } else {
-      doc.fontSize(14).text("Files", { underline: true });
-      doc.moveDown(0.5);
-      doc.fontSize(11);
-      doc.text("-");
+      doc.text("Files: None");
     }
 
     doc.end();
