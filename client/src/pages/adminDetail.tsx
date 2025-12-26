@@ -8,6 +8,7 @@ export default function AdminDetail() {
   const { id } = useParams<{ id: string }>();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [downloading, setDownloading] = useState(false);
   const [error, setError] = useState("");
   const [notFound, setNotFound] = useState(false);
   const [unauthorized, setUnauthorized] = useState(false);
@@ -104,6 +105,43 @@ export default function AdminDetail() {
     }
   }
 
+  async function handleDownloadPdf() {
+    setDownloading(true);
+    setError("");
+
+    try {
+      const res = await fetch(`/api/admin/submissions/${id}/pdf`, {
+        credentials: "include",
+      });
+
+      if (res.status === 401) {
+        setError("Session expired, please login again.");
+        setDownloading(false);
+        return;
+      }
+
+      if (!res.ok) {
+        setError("Failed to download PDF");
+        setDownloading(false);
+        return;
+      }
+
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `AutoEvalSwiss_${id}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    } catch {
+      setError("Network error");
+    } finally {
+      setDownloading(false);
+    }
+  }
+
   function formatDate(iso: string) {
     try {
       return new Date(iso).toLocaleString("en-GB");
@@ -125,11 +163,12 @@ export default function AdminDetail() {
           </h1>
           {submission && !loading && !unauthorized && !notFound && (
             <button
-              onClick={() => window.open(`/api/admin/submissions/${id}/pdf`, "_blank")}
-              className="py-2 px-4 bg-secondary text-secondary-foreground rounded-md font-medium"
+              onClick={handleDownloadPdf}
+              disabled={downloading}
+              className="py-2 px-4 bg-secondary text-secondary-foreground rounded-md font-medium disabled:opacity-50"
               data-testid="button-download-pdf"
             >
-              Download PDF
+              {downloading ? "Downloading..." : "Download PDF"}
             </button>
           )}
         </div>
