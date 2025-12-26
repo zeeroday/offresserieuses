@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useSearch } from "wouter";
 import { t, type Lang, defaultLang } from "../../../shared/i18n";
 import TopBar from "@/components/TopBar";
+import { X } from "lucide-react";
 
 function getLangFromSearch(search: string): Lang {
   const params = new URLSearchParams(search);
@@ -40,6 +41,7 @@ export default function Sell() {
   const [successId, setSuccessId] = useState<string | null>(null);
 
   const [carteGriseFiles, setCarteGriseFiles] = useState<File[]>([]);
+  const [carteGriseWarning, setCarteGriseWarning] = useState(false);
   const [vehiclePhotoFiles, setVehiclePhotoFiles] = useState<File[]>([]);
 
   function handleChange(e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) {
@@ -61,15 +63,31 @@ export default function Sell() {
   function handleCarteGriseChange(e: React.ChangeEvent<HTMLInputElement>) {
     const files = e.target.files;
     if (files) {
-      setCarteGriseFiles(Array.from(files).slice(0, 2));
+      const fileArray = Array.from(files);
+      if (fileArray.length > 2) {
+        setCarteGriseFiles(fileArray.slice(0, 2));
+        setCarteGriseWarning(true);
+      } else {
+        setCarteGriseFiles(fileArray);
+        setCarteGriseWarning(false);
+      }
     }
+  }
+
+  function removeCarteGriseFile(index: number) {
+    setCarteGriseFiles((prev) => prev.filter((_, i) => i !== index));
+    setCarteGriseWarning(false);
   }
 
   function handleVehiclePhotosChange(e: React.ChangeEvent<HTMLInputElement>) {
     const files = e.target.files;
     if (files) {
-      setVehiclePhotoFiles(Array.from(files));
+      setVehiclePhotoFiles((prev) => [...prev, ...Array.from(files)]);
     }
+  }
+
+  function removeVehiclePhotoFile(index: number) {
+    setVehiclePhotoFiles((prev) => prev.filter((_, i) => i !== index));
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -119,6 +137,7 @@ export default function Sell() {
     setErrors({});
     setSuccessId(null);
     setCarteGriseFiles([]);
+    setCarteGriseWarning(false);
     setVehiclePhotoFiles([]);
   }
 
@@ -183,7 +202,7 @@ export default function Sell() {
                 <input
                   type="file"
                   multiple
-                  accept=".pdf,.jpg,.jpeg,.png"
+                  accept="image/*,.pdf"
                   onChange={handleCarteGriseChange}
                   className="w-full text-sm text-foreground file:mr-2 file:py-1 file:px-3 file:rounded file:border-0 file:text-sm file:bg-muted file:text-foreground"
                   data-testid="input-carte-grise"
@@ -191,10 +210,30 @@ export default function Sell() {
                 <p className="text-xs text-muted-foreground mt-1">
                   Ajoutez 1 ou 2 fichiers. (Recto + verso si disponible)
                 </p>
-                {carteGriseFiles.length > 0 && (
-                  <p className="text-xs text-muted-foreground mt-1" data-testid="text-carte-grise-count">
-                    {carteGriseFiles.length} fichier(s): {carteGriseFiles.map(f => f.name).join(", ")}
+                {carteGriseWarning && (
+                  <p className="text-xs text-amber-600 dark:text-amber-400 mt-1" data-testid="text-carte-grise-warning">
+                    Maximum 2 fichiers. Seuls les 2 premiers ont été conservés.
                   </p>
+                )}
+                {carteGriseFiles.length > 0 && (
+                  <div className="flex flex-wrap gap-2 mt-2" data-testid="chips-carte-grise">
+                    {carteGriseFiles.map((file, idx) => (
+                      <span
+                        key={idx}
+                        className="inline-flex items-center gap-1 bg-primary/10 text-primary text-xs px-2 py-1 rounded"
+                      >
+                        {file.name}
+                        <button
+                          type="button"
+                          onClick={() => removeCarteGriseFile(idx)}
+                          className="hover:text-destructive"
+                          data-testid={`button-remove-carte-grise-${idx}`}
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                      </span>
+                    ))}
+                  </div>
                 )}
               </div>
 
@@ -217,9 +256,24 @@ export default function Sell() {
                   <li>Dégâts éventuels</li>
                 </ul>
                 {vehiclePhotoFiles.length > 0 && (
-                  <p className="text-xs text-muted-foreground mt-1" data-testid="text-vehicle-photos-count">
-                    {vehiclePhotoFiles.length} photo(s): {vehiclePhotoFiles.map(f => f.name).join(", ")}
-                  </p>
+                  <div className="flex flex-wrap gap-2 mt-2" data-testid="chips-vehicle-photos">
+                    {vehiclePhotoFiles.map((file, idx) => (
+                      <span
+                        key={idx}
+                        className="inline-flex items-center gap-1 bg-primary/10 text-primary text-xs px-2 py-1 rounded"
+                      >
+                        {file.name}
+                        <button
+                          type="button"
+                          onClick={() => removeVehiclePhotoFile(idx)}
+                          className="hover:text-destructive"
+                          data-testid={`button-remove-vehicle-photo-${idx}`}
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                      </span>
+                    ))}
+                  </div>
                 )}
               </div>
             </div>
