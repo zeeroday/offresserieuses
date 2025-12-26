@@ -161,5 +161,26 @@
     "internal_notes": "besoin d'expertise",
     "indicative_offer_chf": 100000,
     "files": []
+  },
+  {
+    "seller_name": "ahmed",
+    "phone": "0878763721",
+    "email": "ahmed@gmail.com",
+    "canton": "zurich",
+    "brand": "open",
+    "model": "ascona",
+    "year": 1991,
+    "mileage": 120000,
+    "fuel": "essence",
+    "gearbox": "manuelle",
+    "expected_price_chf": 1000000,
+    "notes": "pas de remarque",
+    "last_inspection_date": "1991-10-02",
+    "id": "2c272a6b-c5ab-4878-8e58-5b401f6705ab",
+    "created_at": "2025-12-26T21:50:15.555Z",
+    "status": "rejected",
+    "internal_notes": "not good state",
+    "indicative_offer_chf": 0,
+    "files": []
   }
 ]
