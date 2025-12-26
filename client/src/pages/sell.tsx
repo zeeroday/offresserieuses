@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useSearch, useLocation } from "wouter";
 import { t, type Lang, defaultLang } from "../../../shared/i18n";
 
@@ -10,40 +11,141 @@ function getLangFromSearch(search: string): Lang {
   return defaultLang;
 }
 
+const initialForm = {
+  seller_name: "",
+  phone: "",
+  email: "",
+  canton: "",
+  brand: "",
+  model: "",
+  year: "",
+  mileage: "",
+  fuel: "",
+  gearbox: "",
+  expected_price_chf: "",
+  notes: "",
+  accept_terms: false,
+  consent_contact: false,
+};
+
 export default function Sell() {
   const search = useSearch();
   const [, setLocation] = useLocation();
   const lang = getLangFromSearch(search);
 
+  const [form, setForm] = useState(initialForm);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [loading, setLoading] = useState(false);
+  const [successId, setSuccessId] = useState<string | null>(null);
+
   function switchLang(newLang: Lang) {
     setLocation(`/sell?lang=${newLang}`);
+  }
+
+  function handleChange(e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) {
+    const { name, value, type } = e.target;
+    const checked = (e.target as HTMLInputElement).checked;
+    setForm((prev) => ({
+      ...prev,
+      [name]: type === "checkbox" ? checked : value,
+    }));
+    if (errors[name]) {
+      setErrors((prev) => {
+        const next = { ...prev };
+        delete next[name];
+        return next;
+      });
+    }
+  }
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setLoading(true);
+    setErrors({});
+
+    const payload = {
+      seller_name: form.seller_name,
+      phone: form.phone,
+      email: form.email,
+      canton: form.canton,
+      brand: form.brand,
+      model: form.model,
+      year: form.year ? Number(form.year) : undefined,
+      mileage: form.mileage ? Number(form.mileage) : undefined,
+      fuel: form.fuel,
+      gearbox: form.gearbox,
+      expected_price_chf: form.expected_price_chf ? Number(form.expected_price_chf) : undefined,
+      notes: form.notes,
+      accept_terms: form.accept_terms,
+      consent_contact: form.consent_contact,
+    };
+
+    try {
+      const res = await fetch("/api/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok && data.errors) {
+        setErrors(data.errors);
+      } else if (data.id) {
+        setSuccessId(data.id);
+      }
+    } catch {
+      setErrors({ _general: "Network error" });
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function handleReset() {
+    setForm(initialForm);
+    setErrors({});
+    setSuccessId(null);
+  }
+
+  if (successId) {
+    return (
+      <div className="min-h-screen bg-white px-4 py-8">
+        <div className="max-w-md mx-auto text-center">
+          <div className="bg-green-50 border border-green-200 rounded p-6 mb-6">
+            <h2 className="text-xl font-bold text-green-800 mb-2" data-testid="text-success-title">
+              {t(lang, "sell.success.title")}
+            </h2>
+            <p className="text-green-700" data-testid="text-success-body">
+              {t(lang, "sell.success.body")}
+            </p>
+            <p className="font-mono text-sm text-green-600 mt-2" data-testid="text-success-id">
+              {successId}
+            </p>
+          </div>
+          <button
+            onClick={handleReset}
+            className="bg-gray-900 text-white px-6 py-2 rounded"
+            data-testid="button-reset"
+          >
+            {t(lang, "sell.reset")}
+          </button>
+        </div>
+      </div>
+    );
   }
 
   return (
     <div className="min-h-screen bg-white px-4 py-8">
       <div className="max-w-md mx-auto">
         <div className="flex justify-end gap-2 mb-6" data-testid="lang-switcher">
-          <button
-            onClick={() => switchLang("fr")}
-            className={`text-sm px-2 py-1 rounded ${lang === "fr" ? "bg-gray-200 font-medium" : "text-gray-500"}`}
-            data-testid="button-lang-fr"
-          >
-            FR
-          </button>
-          <button
-            onClick={() => switchLang("en")}
-            className={`text-sm px-2 py-1 rounded ${lang === "en" ? "bg-gray-200 font-medium" : "text-gray-500"}`}
-            data-testid="button-lang-en"
-          >
-            EN
-          </button>
-          <button
-            onClick={() => switchLang("de")}
-            className={`text-sm px-2 py-1 rounded ${lang === "de" ? "bg-gray-200 font-medium" : "text-gray-500"}`}
-            data-testid="button-lang-de"
-          >
-            DE
-          </button>
+          {(["fr", "en", "de"] as Lang[]).map((l) => (
+            <button
+              key={l}
+              onClick={() => switchLang(l)}
+              className={`text-sm px-2 py-1 rounded ${lang === l ? "bg-gray-200 font-medium" : "text-gray-500"}`}
+              data-testid={`button-lang-${l}`}
+            >
+              {l.toUpperCase()}
+            </button>
+          ))}
         </div>
 
         <h1 className="text-2xl font-bold text-gray-900 mb-2" data-testid="text-sell-title">
@@ -53,16 +155,142 @@ export default function Sell() {
           {t(lang, "sell.subtitle")}
         </p>
 
-        <div className="bg-gray-50 border border-gray-200 rounded p-4 mb-8">
+        <div className="bg-gray-50 border border-gray-200 rounded p-4 mb-6">
           <p className="text-sm text-gray-500" data-testid="text-confidentiality">
             {t(lang, "sell.confidentiality")}
           </p>
         </div>
 
-        <p className="text-gray-400 text-center" data-testid="text-form-placeholder">
-          [Form will be added here]
-        </p>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <Field label="Nom *" name="seller_name" value={form.seller_name} onChange={handleChange} error={errors.seller_name} />
+          <Field label="Téléphone" name="phone" value={form.phone} onChange={handleChange} error={errors.phone} />
+          <Field label="Email" name="email" type="email" value={form.email} onChange={handleChange} error={errors.email} />
+          <Field label="Canton *" name="canton" value={form.canton} onChange={handleChange} error={errors.canton} />
+          <Field label="Marque *" name="brand" value={form.brand} onChange={handleChange} error={errors.brand} />
+          <Field label="Modèle *" name="model" value={form.model} onChange={handleChange} error={errors.model} />
+          <Field label="Année *" name="year" type="number" value={form.year} onChange={handleChange} error={errors.year} />
+          <Field label="Kilométrage *" name="mileage" type="number" value={form.mileage} onChange={handleChange} error={errors.mileage} />
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Carburant *</label>
+            <select
+              name="fuel"
+              value={form.fuel}
+              onChange={handleChange}
+              className="w-full border border-gray-300 rounded px-3 py-2"
+              data-testid="select-fuel"
+            >
+              <option value="">--</option>
+              <option value="essence">Essence</option>
+              <option value="diesel">Diesel</option>
+              <option value="hybride">Hybride</option>
+              <option value="électrique">Électrique</option>
+              <option value="autre">Autre</option>
+            </select>
+            {errors.fuel && <p className="text-red-600 text-sm mt-1">{errors.fuel}</p>}
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Boîte de vitesses *</label>
+            <select
+              name="gearbox"
+              value={form.gearbox}
+              onChange={handleChange}
+              className="w-full border border-gray-300 rounded px-3 py-2"
+              data-testid="select-gearbox"
+            >
+              <option value="">--</option>
+              <option value="manuelle">Manuelle</option>
+              <option value="automatique">Automatique</option>
+            </select>
+            {errors.gearbox && <p className="text-red-600 text-sm mt-1">{errors.gearbox}</p>}
+          </div>
+
+          <Field label="Prix souhaité (CHF)" name="expected_price_chf" type="number" value={form.expected_price_chf} onChange={handleChange} error={errors.expected_price_chf} />
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Remarques</label>
+            <textarea
+              name="notes"
+              value={form.notes}
+              onChange={handleChange}
+              rows={3}
+              className="w-full border border-gray-300 rounded px-3 py-2"
+              data-testid="textarea-notes"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <label className="flex items-start gap-2">
+              <input
+                type="checkbox"
+                name="accept_terms"
+                checked={form.accept_terms}
+                onChange={handleChange}
+                className="mt-1"
+                data-testid="checkbox-accept-terms"
+              />
+              <span className="text-sm text-gray-700">J'accepte les conditions générales *</span>
+            </label>
+            {errors.accept_terms && <p className="text-red-600 text-sm">{errors.accept_terms}</p>}
+
+            <label className="flex items-start gap-2">
+              <input
+                type="checkbox"
+                name="consent_contact"
+                checked={form.consent_contact}
+                onChange={handleChange}
+                className="mt-1"
+                data-testid="checkbox-consent-contact"
+              />
+              <span className="text-sm text-gray-700">Je consens à être contacté *</span>
+            </label>
+            {errors.consent_contact && <p className="text-red-600 text-sm">{errors.consent_contact}</p>}
+          </div>
+
+          {errors._general && <p className="text-red-600 text-sm">{errors._general}</p>}
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full bg-gray-900 text-white py-3 rounded font-medium disabled:opacity-50"
+            data-testid="button-submit"
+          >
+            {loading ? t(lang, "common.loading") : t(lang, "common.submit")}
+          </button>
+        </form>
       </div>
+    </div>
+  );
+}
+
+function Field({
+  label,
+  name,
+  type = "text",
+  value,
+  onChange,
+  error,
+}: {
+  label: string;
+  name: string;
+  type?: string;
+  value: string;
+  onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  error?: string;
+}) {
+  return (
+    <div>
+      <label className="block text-sm font-medium text-gray-700 mb-1">{label}</label>
+      <input
+        type={type}
+        name={name}
+        value={value}
+        onChange={onChange}
+        className="w-full border border-gray-300 rounded px-3 py-2"
+        data-testid={`input-${name}`}
+      />
+      {error && <p className="text-red-600 text-sm mt-1">{error}</p>}
     </div>
   );
 }
