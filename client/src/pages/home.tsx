@@ -1,11 +1,17 @@
-import { Link } from "wouter";
+import { Link, useSearch } from "wouter";
 import { Button } from "@/components/ui/button";
 import TopBar from "@/components/TopBar";
+import { type Lang, defaultLang, LANGS, t } from "../../../shared/i18n";
 
 export default function Home() {
+  const search = useSearch();
+  const params = new URLSearchParams(search);
+  const langParam = params.get("lang");
+  const lang: Lang = LANGS.includes(langParam as Lang) ? (langParam as Lang) : defaultLang;
+
   return (
     <div className="min-h-screen bg-background flex flex-col">
-      <TopBar variant="public" lang="fr" />
+      <TopBar variant="public" lang={lang} />
 
       <main className="flex-1 flex items-center justify-center px-4 py-12">
         <div className="text-center max-w-md mx-auto">
@@ -13,36 +19,21 @@ export default function Home() {
             className="text-2xl sm:text-3xl font-bold text-foreground mb-3"
             data-testid="text-title"
           >
-            Free vehicle valuation in Switzerland
+            {t(lang, "home.title")}
           </h1>
           <p 
             className="text-base text-muted-foreground mb-6"
             data-testid="text-subtitle"
           >
-            Get an indicative buyback offer from TED Automobile within 24 business hours.
+            {t(lang, "home.subtitle")}
           </p>
-          <Link href="/sell?lang=fr">
+          <Link href={`/sell?lang=${lang}`}>
             <Button size="lg" className="w-full sm:w-auto" data-testid="button-cta-start">
-              Start evaluation
+              {t(lang, "home.cta")}
             </Button>
           </Link>
-          <p 
-            className="text-xs text-muted-foreground mt-4"
-            data-testid="text-trust"
-          >
-            No obligation · Secure · Switzerland-based
-          </p>
         </div>
       </main>
-
-      <footer className="py-4 text-center">
-        <p 
-          className="text-xs text-muted-foreground"
-          data-testid="text-operator"
-        >
-          Operated by TED Automobile (Switzerland)
-        </p>
-      </footer>
     </div>
   );
 }

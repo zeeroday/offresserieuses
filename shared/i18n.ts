@@ -1,6 +1,8 @@
-export type Lang = "fr" | "en" | "de";
+export type Lang = "fr" | "en" | "de" | "it";
 
 export const defaultLang: Lang = "fr";
+
+export const LANGS: Lang[] = ["fr", "en", "de", "it"];
 
 export const dict = {
   fr: {
@@ -236,6 +238,84 @@ export const dict = {
 
     "common.submit": "Absenden",
     "common.loading": "Wird geladen...",
+  },
+  it: {
+    "app.name": "AutoEvalSwiss",
+    "app.tagline": "Servizio di valutazione e acquisto veicoli",
+
+    "nav.home": "Home",
+    "nav.startEvaluation": "Stima gratuita",
+    "nav.admin": "Admin",
+    "nav.backToSite": "Torna al sito",
+
+    "home.title": "Vendi il tuo veicolo con facilità",
+    "home.subtitle": "Ricevi un'offerta di riacquisto rapida e trasparente per la tua auto in Svizzera.",
+    "home.cta": "Inizia la stima",
+    "home.trustLine": "Gestito da TED Automobile (Switzerland)",
+
+    "sell.title": "Vendi il tuo veicolo",
+    "sell.subtitle": "Ricevi una stima gratuita in pochi minuti",
+    "sell.confidentiality": "I tuoi dati rimangono riservati e vengono utilizzati solo per valutare il tuo veicolo.",
+    "sell.upload.title": "Documenti e foto",
+    "sell.upload.hint": "Aggiungi la carta di circolazione e le foto del veicolo per una valutazione migliore.",
+    "sell.registrationPhotos.title": "Carta di circolazione (foto)",
+    "sell.registrationPhotos.helper": "Fronte e retro della carta di circolazione",
+    "sell.registrationPdf.title": "Carta di circolazione (PDF)",
+    "sell.vehiclePhotos.title": "Foto del veicolo",
+    "sell.vehiclePhotos.helperLine": "Aggiungi fino a 12 foto del tuo veicolo:",
+    "sell.vehiclePhotos.helperBullets": "• Esterno (anteriore, posteriore, lati)\n• Interno (cruscotto, sedili)\n• Contachilometri\n• Difetti visibili",
+    "sell.count.selectedPhotos": "{count} / {max} foto selezionate",
+    "sell.warning.max2": "Massimo 2 foto consentite",
+    "sell.warning.max12": "Massimo 12 foto consentite",
+    "sell.success.title": "Richiesta inviata",
+    "sell.success.body": "Abbiamo ricevuto la tua richiesta. Riferimento:",
+    "sell.reset": "Nuova richiesta",
+
+    "form.name": "Nome completo",
+    "form.phone": "Telefono",
+    "form.email": "Email",
+    "form.canton": "Cantone",
+    "form.brand": "Marca",
+    "form.model": "Modello",
+    "form.year": "Anno",
+    "form.mileage": "Chilometraggio",
+    "form.fuel": "Carburante",
+    "form.gearbox": "Cambio",
+    "form.expectedPrice": "Prezzo desiderato (CHF)",
+    "form.notes": "Note",
+    "form.lastInspectionDate": "Ultima revisione",
+    "form.acceptTerms": "Accetto i termini e le condizioni",
+    "form.consentContact": "Accetto di essere contattato riguardo al mio veicolo",
+    "form.submit": "Invia la mia richiesta",
+
+    "upload.panelTitle": "File",
+    "upload.none": "Nessun file",
+    "upload.uploading": "Caricamento...",
+    "upload.done": "Fatto",
+    "upload.error": "Errore",
+    "upload.retry": "Riprova",
+
+    "admin.title": "Amministrazione",
+    "admin.operatorLine": "Gestito da TED Automobile (Switzerland)",
+    "admin.password": "Password",
+    "admin.login": "Accedi",
+    "admin.logout": "Esci",
+    "admin.refresh": "Aggiorna",
+    "admin.noSubmissions": "Nessuna richiesta",
+    "admin.open": "Apri",
+
+    "admin.detail.title": "Dettaglio richiesta",
+    "admin.detail.backToList": "Torna alla lista",
+    "admin.detail.downloadPdf": "Scarica PDF",
+    "admin.detail.save": "Salva",
+
+    "status.new": "Nuovo",
+    "status.reviewing": "In revisione",
+    "status.offered": "Offerta fatta",
+    "status.rejected": "Rifiutato",
+
+    "common.submit": "Invia",
+    "common.loading": "Caricamento...",
   },
 } as const;
 
