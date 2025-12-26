@@ -203,5 +203,108 @@
     "internal_notes": null,
     "indicative_offer_chf": 10000,
     "files": []
+  },
+  {
+    "seller_name": "odi",
+    "phone": "988776621",
+    "email": "odi@mail.com",
+    "canton": "lucerne",
+    "brand": "audi",
+    "model": "audi5",
+    "year": 2000,
+    "mileage": 120000,
+    "fuel": "essence",
+    "gearbox": "manuelle",
+    "expected_price_chf": 120100212,
+    "notes": "pas de remarque",
+    "last_inspection_date": "2026-01-04",
+    "id": "48fec407-00af-4ae8-b5a1-35fd6874ea7d",
+    "created_at": "2025-12-26T22:42:58.582Z",
+    "status": "rejected",
+    "internal_notes": "no reason to buy",
+    "indicative_offer_chf": 0,
+    "files": [
+      {
+        "id": "0fa99bae-d303-48cb-b239-f02f006048d0",
+        "kind": "registration_photo",
+        "name": "carte grise recto.jpeg",
+        "mime": "image/jpeg",
+        "size": 126098,
+        "path": "/home/runner/workspace/server/storage/uploads/48fec407-00af-4ae8-b5a1-35fd6874ea7d/1766788979031_carte_grise_recto.jpeg",
+        "created_at": "2025-12-26T22:43:01.722Z"
+      },
+      {
+        "id": "f421adfc-5cc8-4b39-855f-5c22ecb50a0e",
+        "kind": "registration_photo",
+        "name": "carte grise verso.jpg",
+        "mime": "image/jpeg",
+        "size": 141940,
+        "path": "/home/runner/workspace/server/storage/uploads/48fec407-00af-4ae8-b5a1-35fd6874ea7d/1766788980229_carte_grise_verso.jpg",
+        "created_at": "2025-12-26T22:43:01.723Z"
+      },
+      {
+        "id": "50166184-a6a9-43c2-af89-f6987fe6a8ab",
+        "kind": "registration_pdf",
+        "name": "carte grise recto verso pdf.pdf",
+        "mime": "application/pdf",
+        "size": 272657,
+        "path": "/home/runner/workspace/server/storage/uploads/48fec407-00af-4ae8-b5a1-35fd6874ea7d/1766788982140_carte_grise_recto_verso_pdf.pdf",
+        "created_at": "2025-12-26T22:43:04.717Z"
+      },
+      {
+        "id": "b488c847-84a9-477d-90d1-1b7336a1f684",
+        "kind": "vehicle_photo",
+        "name": "car pic 2.jpeg",
+        "mime": "image/jpeg",
+        "size": 14875,
+        "path": "/home/runner/workspace/server/storage/uploads/48fec407-00af-4ae8-b5a1-35fd6874ea7d/1766788985140_car_pic_2.jpeg",
+        "created_at": "2025-12-26T22:43:12.948Z"
+      },
+      {
+        "id": "8a159fb6-4ed8-4549-acec-056446aa66b2",
+        "kind": "vehicle_photo",
+        "name": "lambo.jpg",
+        "mime": "image/jpeg",
+        "size": 223479,
+        "path": "/home/runner/workspace/server/storage/uploads/48fec407-00af-4ae8-b5a1-35fd6874ea7d/1766788985140_lambo.jpg",
+        "created_at": "2025-12-26T22:43:12.948Z"
+      },
+      {
+        "id": "378c1e8d-8e7b-43b3-b44a-54c720d065fb",
+        "kind": "vehicle_photo",
+        "name": "car pic 2.jpeg",
+        "mime": "image/jpeg",
+        "size": 14875,
+        "path": "/home/runner/workspace/server/storage/uploads/48fec407-00af-4ae8-b5a1-35fd6874ea7d/1766788987683_car_pic_2.jpeg",
+        "created_at": "2025-12-26T22:43:12.948Z"
+      },
+      {
+        "id": "d47cb0e5-bbcf-4381-864c-f704717a1943",
+        "kind": "vehicle_photo",
+        "name": "carte grise recto.jpeg",
+        "mime": "image/jpeg",
+        "size": 126098,
+        "path": "/home/runner/workspace/server/storage/uploads/48fec407-00af-4ae8-b5a1-35fd6874ea7d/1766788987830_carte_grise_recto.jpeg",
+        "created_at": "2025-12-26T22:43:12.948Z"
+      },
+      {
+        "id": "20b66a98-6684-4d0b-a424-255a6074be98",
+        "kind": "vehicle_photo",
+        "name": "carte grise verso.jpg",
+        "mime": "image/jpeg",
+        "size": 141940,
+        "path": "/home/runner/workspace/server/storage/uploads/48fec407-00af-4ae8-b5a1-35fd6874ea7d/1766788989281_carte_grise_verso.jpg",
+        "created_at": "2025-12-26T22:43:12.948Z"
+      },
+      {
+        "id": "ca2c755b-c153-43b1-92ac-9482752b4844",
+        "kind": "vehicle_photo",
+        "name": "lambo.jpg",
+        "mime": "image/jpeg",
+        "size": 223479,
+        "path": "/home/runner/workspace/server/storage/uploads/48fec407-00af-4ae8-b5a1-35fd6874ea7d/1766788990651_lambo.jpg",
+        "created_at": "2025-12-26T22:43:12.948Z"
+      }
+    ]
   }
 ]

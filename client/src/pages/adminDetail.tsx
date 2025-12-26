@@ -1,9 +1,29 @@
 import { useState, useEffect } from "react";
 import { Link, useParams } from "wouter";
-import type { Submission, Status } from "../../../shared/types";
+import type { Submission, Status, FileRef, FileKind } from "../../../shared/types";
 import TopBar from "@/components/TopBar";
+import { Copy, FileText, ImageIcon } from "lucide-react";
 
 const STATUSES: Status[] = ["new", "reviewing", "offered", "rejected"];
+
+function groupFilesByKind(files: FileRef[] | undefined): Record<FileKind, FileRef[]> {
+  const grouped: Record<FileKind, FileRef[]> = {
+    registration_photo: [],
+    registration_pdf: [],
+    vehicle_photo: [],
+  };
+  if (!files) return grouped;
+  for (const f of files) {
+    if (grouped[f.kind]) {
+      grouped[f.kind].push(f);
+    }
+  }
+  return grouped;
+}
+
+function isImageMime(mime: string): boolean {
+  return mime.startsWith("image/");
+}
 
 export default function AdminDetail() {
   const { id } = useParams<{ id: string }>();
@@ -14,6 +34,7 @@ export default function AdminDetail() {
   const [notFound, setNotFound] = useState(false);
   const [unauthorized, setUnauthorized] = useState(false);
   const [submission, setSubmission] = useState<Submission | null>(null);
+  const [copiedPath, setCopiedPath] = useState<string | null>(null);
 
   const [status, setStatus] = useState<Status>("new");
   const [internalNotes, setInternalNotes] = useState("");
@@ -151,6 +172,75 @@ export default function AdminDetail() {
     }
   }
 
+  function handleCopyPath(path: string) {
+    navigator.clipboard.writeText(path).then(() => {
+      setCopiedPath(path);
+      setTimeout(() => setCopiedPath(null), 1500);
+    });
+  }
+
+  function formatFileSize(bytes: number): string {
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  }
+
+  function renderFileItem(file: FileRef) {
+    const isImage = isImageMime(file.mime);
+    return (
+      <div
+        key={file.id}
+        className="flex items-center gap-3 p-2 bg-muted rounded text-sm"
+        data-testid={`file-item-${file.id}`}
+      >
+        {isImage ? (
+          <ImageIcon className="w-5 h-5 text-muted-foreground flex-shrink-0" />
+        ) : (
+          <FileText className="w-5 h-5 text-muted-foreground flex-shrink-0" />
+        )}
+        <div className="flex-1 min-w-0">
+          <div className="font-medium truncate" title={file.name}>{file.name}</div>
+          <div className="text-xs text-muted-foreground">{formatFileSize(file.size)}</div>
+          <div className="text-xs text-muted-foreground font-mono truncate" title={file.path}>{file.path}</div>
+        </div>
+        <button
+          type="button"
+          onClick={() => handleCopyPath(file.path)}
+          className="flex-shrink-0 p-1 rounded hover:bg-background"
+          title="Copy path"
+          data-testid={`button-copy-path-${file.id}`}
+        >
+          <Copy className="w-4 h-4" />
+        </button>
+        {copiedPath === file.path && (
+          <span className="text-xs text-green-600 dark:text-green-400">Copied</span>
+        )}
+      </div>
+    );
+  }
+
+  function renderFileSection(title: string, files: FileRef[], testIdPrefix: string) {
+    return (
+      <div className="space-y-2" data-testid={`section-${testIdPrefix}`}>
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="text-sm font-medium text-foreground">{title}</h3>
+          <span className="text-xs text-muted-foreground" data-testid={`count-${testIdPrefix}`}>
+            {files.length} fichier{files.length !== 1 ? "s" : ""}
+          </span>
+        </div>
+        {files.length === 0 ? (
+          <p className="text-xs text-muted-foreground italic">Aucun fichier</p>
+        ) : (
+          <div className="space-y-2">
+            {files.map(renderFileItem)}
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  const groupedFiles = submission ? groupFilesByKind(submission.files) : null;
+
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col">
       <TopBar variant="admin" />
@@ -235,6 +325,17 @@ export default function AdminDetail() {
                 <div className="text-muted-foreground">Customer Notes:</div>
                 <div data-testid="text-notes">{submission.notes || "-"}</div>
               </div>
+
+              <hr className="border-border" />
+
+              {groupedFiles && (
+                <div className="space-y-4" data-testid="panel-attached-files">
+                  <h2 className="text-lg font-semibold">Attached Files</h2>
+                  {renderFileSection("Carte grise (photos)", groupedFiles.registration_photo, "registration-photo")}
+                  {renderFileSection("Carte grise (PDF)", groupedFiles.registration_pdf, "registration-pdf")}
+                  {renderFileSection("Photos du véhicule", groupedFiles.vehicle_photo, "vehicle-photo")}
+                </div>
+              )}
 
               <hr className="border-border" />
 
