@@ -15,12 +15,23 @@ const GEARBOX_MAP: Record<string, string> = {
   automatique: "Automatic",
 };
 
+const STATUS_MAP: Record<string, string> = {
+  new: "New",
+  reviewing: "Reviewing",
+  offered: "Offered",
+  rejected: "Rejected",
+};
+
 function normalizeFuel(fuel: string): string {
   return FUEL_MAP[fuel.toLowerCase()] || fuel;
 }
 
 function normalizeGearbox(gearbox: string): string {
   return GEARBOX_MAP[gearbox.toLowerCase()] || gearbox;
+}
+
+function normalizeStatus(status: string): string {
+  return STATUS_MAP[status.toLowerCase()] || status;
 }
 
 export function buildSubmissionPdf(submission: Submission): Promise<Buffer> {
@@ -34,6 +45,11 @@ export function buildSubmissionPdf(submission: Submission): Promise<Buffer> {
 
     const val = (v: string | number | null | undefined): string => {
       if (v === null || v === undefined || v === "") return "-";
+      return String(v);
+    };
+
+    const emVal = (v: string | number | null | undefined): string => {
+      if (v === null || v === undefined || v === "") return "—";
       return String(v);
     };
 
@@ -61,7 +77,7 @@ export function buildSubmissionPdf(submission: Submission): Promise<Buffer> {
     doc.fontSize(11);
     doc.text(`Name: ${val(submission.seller_name)}`);
     doc.text(`Phone: ${val(submission.phone)}`);
-    doc.text(`Email: ${val(submission.email)}`);
+    doc.text(`Email: ${emVal(submission.email)}`);
     doc.text(`Canton: ${val(submission.canton)}`);
     doc.moveDown(1);
 
@@ -79,16 +95,17 @@ export function buildSubmissionPdf(submission: Submission): Promise<Buffer> {
     doc.fontSize(14).text("Customer", { underline: true });
     doc.moveDown(0.5);
     doc.fontSize(11);
-    doc.text(`Expected Price: ${submission.expected_price_chf ? "CHF " + submission.expected_price_chf.toLocaleString() : "-"}`);
-    doc.text(`Notes: ${val(submission.notes)}`);
+    doc.text(`Expected Price: ${submission.expected_price_chf ? "CHF " + submission.expected_price_chf.toLocaleString() : "—"}`);
+    doc.text(`Notes: ${emVal(submission.notes)}`);
     doc.moveDown(1);
 
     doc.fontSize(14).text("Internal", { underline: true });
     doc.moveDown(0.5);
     doc.fontSize(11);
-    doc.text(`Status: ${val(submission.status)}`);
-    doc.text(`Indicative Offer: ${submission.indicative_offer_chf ? "CHF " + submission.indicative_offer_chf.toLocaleString() : "-"}`);
-    doc.text(`Internal Notes: ${val(submission.internal_notes)}`);
+    doc.text(`Status: ${normalizeStatus(submission.status)}`);
+    doc.text(`Indicative Offer: ${submission.indicative_offer_chf ? "CHF " + submission.indicative_offer_chf.toLocaleString() : "—"}`);
+    doc.text("Internal Notes:");
+    doc.text(emVal(submission.internal_notes));
     doc.moveDown(1);
 
     doc.fontSize(14).text("Files", { underline: true });
