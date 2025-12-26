@@ -44,6 +44,7 @@ export default function Sell() {
   const [carteGrisePhotoWarning, setCarteGrisePhotoWarning] = useState(false);
   const [carteGrisePdf, setCarteGrisePdf] = useState<File | null>(null);
   const [vehiclePhotoFiles, setVehiclePhotoFiles] = useState<File[]>([]);
+  const [vehiclePhotoWarning, setVehiclePhotoWarning] = useState(false);
 
   const carteGriseCameraRef = useRef<HTMLInputElement>(null);
   const carteGriseGalleryRef = useRef<HTMLInputElement>(null);
@@ -102,13 +103,23 @@ export default function Sell() {
   function handleVehiclePhotosChange(e: React.ChangeEvent<HTMLInputElement>) {
     const files = e.target.files;
     if (files && files.length > 0) {
-      setVehiclePhotoFiles((prev) => [...prev, ...Array.from(files)]);
+      const newFiles = Array.from(files);
+      setVehiclePhotoFiles((prev) => {
+        const combined = [...prev, ...newFiles];
+        if (combined.length > 12) {
+          setVehiclePhotoWarning(true);
+          return combined.slice(0, 12);
+        }
+        setVehiclePhotoWarning(false);
+        return combined;
+      });
     }
     e.target.value = "";
   }
 
   function removeVehiclePhotoFile(index: number) {
     setVehiclePhotoFiles((prev) => prev.filter((_, i) => i !== index));
+    setVehiclePhotoWarning(false);
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -161,6 +172,7 @@ export default function Sell() {
     setCarteGrisePhotoWarning(false);
     setCarteGrisePdf(null);
     setVehiclePhotoFiles([]);
+    setVehiclePhotoWarning(false);
   }
 
   if (successId) {
@@ -364,6 +376,14 @@ export default function Sell() {
                   <li>Tableau de bord avec kilométrage</li>
                   <li>Dégâts éventuels</li>
                 </ul>
+                <p className="text-xs text-muted-foreground mt-2" data-testid="text-vehicle-photo-count">
+                  {vehiclePhotoFiles.length}/12 photos sélectionnées
+                </p>
+                {vehiclePhotoWarning && (
+                  <p className="text-xs text-amber-600 dark:text-amber-400 mt-1" data-testid="text-vehicle-photo-warning">
+                    Maximum 12 photos. Les premières 12 ont été conservées.
+                  </p>
+                )}
                 {vehiclePhotoFiles.length > 0 && (
                   <div className="flex flex-wrap gap-2 mt-2" data-testid="chips-vehicle-photos">
                     {vehiclePhotoFiles.map((file, idx) => (
