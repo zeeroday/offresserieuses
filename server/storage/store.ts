@@ -1,28 +1,38 @@
-import { readFileSync, writeFileSync, existsSync, mkdirSync } from "fs";
+import { readFileSync, writeFileSync, existsSync, mkdirSync, renameSync } from "fs";
 import { join, dirname } from "path";
 import type { Submission, FileRef } from "../../shared/types";
 
 const DATA_PATH = join(dirname(new URL(import.meta.url).pathname), "submissions.json");
 
-function ensureFile() {
+function ensureDir() {
   const dir = dirname(DATA_PATH);
   if (!existsSync(dir)) {
     mkdirSync(dir, { recursive: true });
   }
-  if (!existsSync(DATA_PATH)) {
-    writeFileSync(DATA_PATH, "[]", "utf-8");
-  }
 }
 
 function readData(): Submission[] {
-  ensureFile();
-  const raw = readFileSync(DATA_PATH, "utf-8");
-  return JSON.parse(raw);
+  ensureDir();
+  if (!existsSync(DATA_PATH)) {
+    return [];
+  }
+  try {
+    const raw = readFileSync(DATA_PATH, "utf-8").trim();
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed;
+  } catch {
+    return [];
+  }
 }
 
 function writeData(data: Submission[]) {
-  ensureFile();
-  writeFileSync(DATA_PATH, JSON.stringify(data, null, 2), "utf-8");
+  ensureDir();
+  const json = JSON.stringify(data, null, 2) + "\n";
+  const tmpPath = DATA_PATH + ".tmp";
+  writeFileSync(tmpPath, json, "utf-8");
+  renameSync(tmpPath, DATA_PATH);
 }
 
 export function listSubmissions(): Submission[] {
