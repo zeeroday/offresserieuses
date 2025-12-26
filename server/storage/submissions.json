@@ -98,5 +98,26 @@
     "internal_notes": null,
     "indicative_offer_chf": null,
     "files": []
+  },
+  {
+    "seller_name": "Johny",
+    "phone": "076 753 9203",
+    "email": "johnny@mail.com",
+    "canton": "Genève",
+    "brand": "2000",
+    "model": "Fiat",
+    "year": 2002,
+    "mileage": 5000,
+    "fuel": "essence",
+    "gearbox": "manuelle",
+    "expected_price_chf": 50000,
+    "notes": "Zero remaqde",
+    "last_inspection_date": "2026-05-23",
+    "id": "6d8c223d-52fa-4ccc-891e-c32d562a092b",
+    "created_at": "2025-12-26T20:40:34.369Z",
+    "status": "new",
+    "internal_notes": null,
+    "indicative_offer_chf": null,
+    "files": []
   }
 ]
