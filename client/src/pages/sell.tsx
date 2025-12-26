@@ -1,14 +1,14 @@
 import { useState, useRef } from "react";
 import { useSearch } from "wouter";
-import { t, type Lang, defaultLang } from "../../../shared/i18n";
+import { t, type Lang, defaultLang, LANGS } from "../../../shared/i18n";
 import TopBar from "@/components/TopBar";
 import { X, Camera, Image } from "lucide-react";
 
 function getLangFromSearch(search: string): Lang {
   const params = new URLSearchParams(search);
   const lang = params.get("lang");
-  if (lang === "fr" || lang === "en" || lang === "de") {
-    return lang;
+  if (LANGS.includes(lang as Lang)) {
+    return lang as Lang;
   }
   return defaultLang;
 }
@@ -268,13 +268,13 @@ export default function Sell() {
     return (
       <div className="text-sm" data-testid={testId}>
         <span className="font-medium">{label}:</span>{" "}
-        {state.status === "pending" && <span className="text-muted-foreground">En attente</span>}
-        {state.status === "uploading" && <span className="text-blue-600 dark:text-blue-400">Envoi en cours...</span>}
-        {state.status === "done" && <span className="text-green-600 dark:text-green-400">Terminé</span>}
-        {state.status === "skipped" && <span className="text-muted-foreground">Aucun fichier</span>}
+        {state.status === "pending" && <span className="text-muted-foreground">{t(lang, "upload.pending")}</span>}
+        {state.status === "uploading" && <span className="text-blue-600 dark:text-blue-400">{t(lang, "upload.uploading")}</span>}
+        {state.status === "done" && <span className="text-green-600 dark:text-green-400">{t(lang, "upload.done")}</span>}
+        {state.status === "skipped" && <span className="text-muted-foreground">{t(lang, "upload.none")}</span>}
         {state.status === "error" && (
           <span className="text-destructive">
-            Erreur
+            {t(lang, "upload.error")}
             {state.errorText && (
               <pre className="text-xs mt-1 p-2 bg-destructive/10 rounded overflow-x-auto whitespace-pre-wrap">
                 {state.errorText}
@@ -305,11 +305,11 @@ export default function Sell() {
             </div>
 
             <div className="bg-muted border border-border rounded p-4 mb-6 text-left" data-testid="panel-uploads">
-              <h3 className="font-medium text-foreground mb-3">Envoi des fichiers</h3>
+              <h3 className="font-medium text-foreground mb-3">{t(lang, "upload.panelTitle")}</h3>
               <div className="space-y-2">
-                {renderUploadStatus("Carte grise (photos)", uploadRegPhoto, "upload-status-reg-photo")}
-                {renderUploadStatus("Carte grise (PDF)", uploadRegPdf, "upload-status-reg-pdf")}
-                {renderUploadStatus("Photos du véhicule", uploadVehicle, "upload-status-vehicle")}
+                {renderUploadStatus(t(lang, "upload.regPhoto"), uploadRegPhoto, "upload-status-reg-photo")}
+                {renderUploadStatus(t(lang, "upload.regPdf"), uploadRegPdf, "upload-status-reg-pdf")}
+                {renderUploadStatus(t(lang, "upload.vehiclePhotos"), uploadVehicle, "upload-status-vehicle")}
               </div>
               {hasAnyError && (
                 <button
@@ -317,7 +317,7 @@ export default function Sell() {
                   className="mt-4 bg-destructive text-destructive-foreground px-4 py-2 rounded text-sm"
                   data-testid="button-retry-upload"
                 >
-                  Réessayer l'envoi
+                  {t(lang, "upload.retry")}
                 </button>
               )}
             </div>
@@ -356,12 +356,12 @@ export default function Sell() {
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="border border-border rounded p-4 space-y-4 mb-2">
               <p className="text-sm text-muted-foreground" data-testid="text-upload-hint">
-                Recommandé: ajoutez votre carte grise pour accélérer l'estimation. (Remplissage automatique bientôt)
+                {t(lang, "sell.upload.hint")}
               </p>
 
               <div>
                 <label className="block text-sm font-medium text-foreground mb-2">
-                  Carte grise (photos) — 1 à 2 images (recto/verso)
+                  {t(lang, "sell.registrationPhotos.label")}
                 </label>
                 <div className="flex flex-wrap gap-2">
                   <button
@@ -371,7 +371,7 @@ export default function Sell() {
                     data-testid="button-carte-grise-camera"
                   >
                     <Camera className="w-4 h-4" />
-                    Prendre une photo
+                    {t(lang, "sell.button.takePhoto")}
                   </button>
                   <button
                     type="button"
@@ -380,7 +380,7 @@ export default function Sell() {
                     data-testid="button-carte-grise-gallery"
                   >
                     <Image className="w-4 h-4" />
-                    Choisir depuis la galerie
+                    {t(lang, "sell.button.chooseGallery")}
                   </button>
                 </div>
                 <input
@@ -404,7 +404,7 @@ export default function Sell() {
                 />
                 {carteGrisePhotoWarning && (
                   <p className="text-xs text-amber-600 dark:text-amber-400 mt-2" data-testid="text-carte-grise-photo-warning">
-                    Maximum 2 images. Seules les 2 premières ont été conservées.
+                    {t(lang, "sell.warning.max2")}
                   </p>
                 )}
                 {carteGrisePhotos.length > 0 && (
@@ -431,7 +431,7 @@ export default function Sell() {
 
               <div>
                 <label className="block text-sm font-medium text-foreground mb-1">
-                  Carte grise (PDF optionnel)
+                  {t(lang, "sell.registrationPdf.label")}
                 </label>
                 <input
                   type="file"
@@ -459,7 +459,7 @@ export default function Sell() {
 
               <div>
                 <label className="block text-sm font-medium text-foreground mb-2">
-                  Photos du véhicule (recommandé)
+                  {t(lang, "sell.vehiclePhotos.label")}
                 </label>
                 <div className="flex flex-wrap gap-2">
                   <button
@@ -469,7 +469,7 @@ export default function Sell() {
                     data-testid="button-vehicle-camera"
                   >
                     <Camera className="w-4 h-4" />
-                    Prendre une photo
+                    {t(lang, "sell.button.takePhoto")}
                   </button>
                   <button
                     type="button"
@@ -478,7 +478,7 @@ export default function Sell() {
                     data-testid="button-vehicle-gallery"
                   >
                     <Image className="w-4 h-4" />
-                    Choisir depuis la galerie
+                    {t(lang, "sell.button.chooseGallery")}
                   </button>
                 </div>
                 <input
@@ -501,17 +501,17 @@ export default function Sell() {
                   data-testid="input-vehicle-gallery"
                 />
                 <ul className="text-xs text-muted-foreground mt-2 list-disc list-inside space-y-0.5">
-                  <li>Avant / arrière / côtés</li>
-                  <li>Intérieur</li>
-                  <li>Tableau de bord avec kilométrage</li>
-                  <li>Dégâts éventuels</li>
+                  <li>{t(lang, "sell.vehiclePhotos.bullet1")}</li>
+                  <li>{t(lang, "sell.vehiclePhotos.bullet2")}</li>
+                  <li>{t(lang, "sell.vehiclePhotos.bullet3")}</li>
+                  <li>{t(lang, "sell.vehiclePhotos.bullet4")}</li>
                 </ul>
                 <p className="text-xs text-muted-foreground mt-2" data-testid="text-vehicle-photo-count">
-                  {vehiclePhotoFiles.length}/12 photos sélectionnées
+                  {t(lang, "sell.count.selectedPhotos", { count: vehiclePhotoFiles.length })}
                 </p>
                 {vehiclePhotoWarning && (
                   <p className="text-xs text-amber-600 dark:text-amber-400 mt-1" data-testid="text-vehicle-photo-warning">
-                    Maximum 12 photos. Les premières 12 ont été conservées.
+                    {t(lang, "sell.warning.max12")}
                   </p>
                 )}
                 {vehiclePhotoFiles.length > 0 && (
@@ -537,17 +537,17 @@ export default function Sell() {
               </div>
             </div>
 
-            <Field label="Nom *" name="seller_name" value={form.seller_name} onChange={handleChange} error={errors.seller_name} />
-            <Field label="Téléphone" name="phone" value={form.phone} onChange={handleChange} error={errors.phone} />
-            <Field label="Email" name="email" type="email" value={form.email} onChange={handleChange} error={errors.email} />
-            <Field label="Canton *" name="canton" value={form.canton} onChange={handleChange} error={errors.canton} />
-            <Field label="Marque *" name="brand" value={form.brand} onChange={handleChange} error={errors.brand} />
-            <Field label="Modèle *" name="model" value={form.model} onChange={handleChange} error={errors.model} />
-            <Field label="Année *" name="year" type="number" value={form.year} onChange={handleChange} error={errors.year} />
-            <Field label="Kilométrage *" name="mileage" type="number" value={form.mileage} onChange={handleChange} error={errors.mileage} />
+            <Field label={t(lang, "form.name")} name="seller_name" value={form.seller_name} onChange={handleChange} error={errors.seller_name} />
+            <Field label={t(lang, "form.phone")} name="phone" value={form.phone} onChange={handleChange} error={errors.phone} />
+            <Field label={t(lang, "form.email")} name="email" type="email" value={form.email} onChange={handleChange} error={errors.email} />
+            <Field label={t(lang, "form.canton")} name="canton" value={form.canton} onChange={handleChange} error={errors.canton} />
+            <Field label={t(lang, "form.brand")} name="brand" value={form.brand} onChange={handleChange} error={errors.brand} />
+            <Field label={t(lang, "form.model")} name="model" value={form.model} onChange={handleChange} error={errors.model} />
+            <Field label={t(lang, "form.year")} name="year" type="number" value={form.year} onChange={handleChange} error={errors.year} />
+            <Field label={t(lang, "form.mileage")} name="mileage" type="number" value={form.mileage} onChange={handleChange} error={errors.mileage} />
 
             <div>
-              <label className="block text-sm font-medium text-foreground mb-1">Carburant *</label>
+              <label className="block text-sm font-medium text-foreground mb-1">{t(lang, "form.fuel")}</label>
               <select
                 name="fuel"
                 value={form.fuel}
@@ -556,17 +556,17 @@ export default function Sell() {
                 data-testid="select-fuel"
               >
                 <option value="">--</option>
-                <option value="essence">Essence</option>
-                <option value="diesel">Diesel</option>
-                <option value="hybride">Hybride</option>
-                <option value="électrique">Électrique</option>
-                <option value="autre">Autre</option>
+                <option value="essence">{t(lang, "form.fuel.essence")}</option>
+                <option value="diesel">{t(lang, "form.fuel.diesel")}</option>
+                <option value="hybride">{t(lang, "form.fuel.hybride")}</option>
+                <option value="électrique">{t(lang, "form.fuel.electrique")}</option>
+                <option value="autre">{t(lang, "form.fuel.autre")}</option>
               </select>
               {errors.fuel && <p className="text-destructive text-sm mt-1">{errors.fuel}</p>}
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-foreground mb-1">Boîte de vitesses *</label>
+              <label className="block text-sm font-medium text-foreground mb-1">{t(lang, "form.gearbox")}</label>
               <select
                 name="gearbox"
                 value={form.gearbox}
@@ -575,18 +575,18 @@ export default function Sell() {
                 data-testid="select-gearbox"
               >
                 <option value="">--</option>
-                <option value="manuelle">Manuelle</option>
-                <option value="automatique">Automatique</option>
+                <option value="manuelle">{t(lang, "form.gearbox.manuelle")}</option>
+                <option value="automatique">{t(lang, "form.gearbox.automatique")}</option>
               </select>
               {errors.gearbox && <p className="text-destructive text-sm mt-1">{errors.gearbox}</p>}
             </div>
 
-            <Field label="Date de dernière expertise (optionnel)" name="last_inspection_date" type="date" value={form.last_inspection_date} onChange={handleChange} error={errors.last_inspection_date} />
+            <Field label={t(lang, "form.lastInspectionDate")} name="last_inspection_date" type="date" value={form.last_inspection_date} onChange={handleChange} error={errors.last_inspection_date} />
 
-            <Field label="Prix souhaité (CHF)" name="expected_price_chf" type="number" value={form.expected_price_chf} onChange={handleChange} error={errors.expected_price_chf} />
+            <Field label={t(lang, "form.expectedPrice")} name="expected_price_chf" type="number" value={form.expected_price_chf} onChange={handleChange} error={errors.expected_price_chf} />
 
             <div>
-              <label className="block text-sm font-medium text-foreground mb-1">Remarques</label>
+              <label className="block text-sm font-medium text-foreground mb-1">{t(lang, "form.notes")}</label>
               <textarea
                 name="notes"
                 value={form.notes}
@@ -607,7 +607,7 @@ export default function Sell() {
                   className="mt-1"
                   data-testid="checkbox-accept-terms"
                 />
-                <span className="text-sm text-foreground">J'accepte les conditions générales *</span>
+                <span className="text-sm text-foreground">{t(lang, "form.acceptTerms")}</span>
               </label>
               {errors.accept_terms && <p className="text-destructive text-sm">{errors.accept_terms}</p>}
 
@@ -620,7 +620,7 @@ export default function Sell() {
                   className="mt-1"
                   data-testid="checkbox-consent-contact"
                 />
-                <span className="text-sm text-foreground">Je consens à être contacté *</span>
+                <span className="text-sm text-foreground">{t(lang, "form.consentContact")}</span>
               </label>
               {errors.consent_contact && <p className="text-destructive text-sm">{errors.consent_contact}</p>}
             </div>
@@ -633,7 +633,7 @@ export default function Sell() {
               className="w-full bg-primary text-primary-foreground py-3 rounded font-medium disabled:opacity-50"
               data-testid="button-submit"
             >
-              {loading ? t(lang, "common.loading") : t(lang, "common.submit")}
+              {loading ? t(lang, "common.loading") : t(lang, "form.submit")}
             </button>
           </form>
         </div>
