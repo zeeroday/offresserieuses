@@ -40,8 +40,9 @@ export default function Sell() {
   const [loading, setLoading] = useState(false);
   const [successId, setSuccessId] = useState<string | null>(null);
 
-  const [carteGriseFiles, setCarteGriseFiles] = useState<File[]>([]);
-  const [carteGriseWarning, setCarteGriseWarning] = useState(false);
+  const [carteGrisePhotos, setCarteGrisePhotos] = useState<File[]>([]);
+  const [carteGrisePhotoWarning, setCarteGrisePhotoWarning] = useState(false);
+  const [carteGrisePdf, setCarteGrisePdf] = useState<File | null>(null);
   const [vehiclePhotoFiles, setVehiclePhotoFiles] = useState<File[]>([]);
 
   function handleChange(e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) {
@@ -60,23 +61,34 @@ export default function Sell() {
     }
   }
 
-  function handleCarteGriseChange(e: React.ChangeEvent<HTMLInputElement>) {
+  function handleCarteGrisePhotosChange(e: React.ChangeEvent<HTMLInputElement>) {
     const files = e.target.files;
     if (files) {
       const fileArray = Array.from(files);
       if (fileArray.length > 2) {
-        setCarteGriseFiles(fileArray.slice(0, 2));
-        setCarteGriseWarning(true);
+        setCarteGrisePhotos(fileArray.slice(0, 2));
+        setCarteGrisePhotoWarning(true);
       } else {
-        setCarteGriseFiles(fileArray);
-        setCarteGriseWarning(false);
+        setCarteGrisePhotos(fileArray);
+        setCarteGrisePhotoWarning(false);
       }
     }
   }
 
-  function removeCarteGriseFile(index: number) {
-    setCarteGriseFiles((prev) => prev.filter((_, i) => i !== index));
-    setCarteGriseWarning(false);
+  function removeCarteGrisePhoto(index: number) {
+    setCarteGrisePhotos((prev) => prev.filter((_, i) => i !== index));
+    setCarteGrisePhotoWarning(false);
+  }
+
+  function handleCarteGrisePdfChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const files = e.target.files;
+    if (files && files.length > 0) {
+      setCarteGrisePdf(files[0]);
+    }
+  }
+
+  function removeCarteGrisePdf() {
+    setCarteGrisePdf(null);
   }
 
   function handleVehiclePhotosChange(e: React.ChangeEvent<HTMLInputElement>) {
@@ -136,8 +148,9 @@ export default function Sell() {
     setForm(initialForm);
     setErrors({});
     setSuccessId(null);
-    setCarteGriseFiles([]);
-    setCarteGriseWarning(false);
+    setCarteGrisePhotos([]);
+    setCarteGrisePhotoWarning(false);
+    setCarteGrisePdf(null);
     setVehiclePhotoFiles([]);
   }
 
@@ -197,27 +210,25 @@ export default function Sell() {
 
               <div>
                 <label className="block text-sm font-medium text-foreground mb-1">
-                  Carte grise (1–2 fichiers: recto/verso)
+                  Carte grise (photos) — 1 à 2 images (recto/verso)
                 </label>
                 <input
                   type="file"
                   multiple
-                  accept="image/*,.pdf"
-                  onChange={handleCarteGriseChange}
+                  accept="image/*"
+                  capture="environment"
+                  onChange={handleCarteGrisePhotosChange}
                   className="w-full text-sm text-foreground file:mr-2 file:py-1 file:px-3 file:rounded file:border-0 file:text-sm file:bg-muted file:text-foreground"
-                  data-testid="input-carte-grise"
+                  data-testid="input-carte-grise-photos"
                 />
-                <p className="text-xs text-muted-foreground mt-1">
-                  Ajoutez 1 ou 2 fichiers. (Recto + verso si disponible)
-                </p>
-                {carteGriseWarning && (
-                  <p className="text-xs text-amber-600 dark:text-amber-400 mt-1" data-testid="text-carte-grise-warning">
-                    Maximum 2 fichiers. Seuls les 2 premiers ont été conservés.
+                {carteGrisePhotoWarning && (
+                  <p className="text-xs text-amber-600 dark:text-amber-400 mt-1" data-testid="text-carte-grise-photo-warning">
+                    Maximum 2 images. Seules les 2 premières ont été conservées.
                   </p>
                 )}
-                {carteGriseFiles.length > 0 && (
-                  <div className="flex flex-wrap gap-2 mt-2" data-testid="chips-carte-grise">
-                    {carteGriseFiles.map((file, idx) => (
+                {carteGrisePhotos.length > 0 && (
+                  <div className="flex flex-wrap gap-2 mt-2" data-testid="chips-carte-grise-photos">
+                    {carteGrisePhotos.map((file, idx) => (
                       <span
                         key={idx}
                         className="inline-flex items-center gap-1 bg-primary/10 text-primary text-xs px-2 py-1 rounded"
@@ -225,14 +236,42 @@ export default function Sell() {
                         {file.name}
                         <button
                           type="button"
-                          onClick={() => removeCarteGriseFile(idx)}
+                          onClick={() => removeCarteGrisePhoto(idx)}
                           className="hover:text-destructive"
-                          data-testid={`button-remove-carte-grise-${idx}`}
+                          data-testid={`button-remove-carte-grise-photo-${idx}`}
                         >
                           <X className="w-3 h-3" />
                         </button>
                       </span>
                     ))}
+                  </div>
+                )}
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-foreground mb-1">
+                  Carte grise (PDF optionnel)
+                </label>
+                <input
+                  type="file"
+                  accept="application/pdf"
+                  onChange={handleCarteGrisePdfChange}
+                  className="w-full text-sm text-foreground file:mr-2 file:py-1 file:px-3 file:rounded file:border-0 file:text-sm file:bg-muted file:text-foreground"
+                  data-testid="input-carte-grise-pdf"
+                />
+                {carteGrisePdf && (
+                  <div className="flex flex-wrap gap-2 mt-2" data-testid="chips-carte-grise-pdf">
+                    <span className="inline-flex items-center gap-1 bg-primary/10 text-primary text-xs px-2 py-1 rounded">
+                      {carteGrisePdf.name}
+                      <button
+                        type="button"
+                        onClick={removeCarteGrisePdf}
+                        className="hover:text-destructive"
+                        data-testid="button-remove-carte-grise-pdf"
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                    </span>
                   </div>
                 )}
               </div>
@@ -245,6 +284,7 @@ export default function Sell() {
                   type="file"
                   multiple
                   accept="image/*"
+                  capture="environment"
                   onChange={handleVehiclePhotosChange}
                   className="w-full text-sm text-foreground file:mr-2 file:py-1 file:px-3 file:rounded file:border-0 file:text-sm file:bg-muted file:text-foreground"
                   data-testid="input-vehicle-photos"

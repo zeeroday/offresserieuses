@@ -119,5 +119,26 @@
     "internal_notes": null,
     "indicative_offer_chf": null,
     "files": []
+  },
+  {
+    "seller_name": "Tea",
+    "phone": "076 753 9203",
+    "email": "twa@mail.com",
+    "canton": "Gebeve",
+    "brand": "Renault",
+    "model": "12",
+    "year": 1980,
+    "mileage": 3000,
+    "fuel": "hybride",
+    "gearbox": "automatique",
+    "expected_price_chf": 60000,
+    "notes": null,
+    "last_inspection_date": "2025-12-27",
+    "id": "19c80dcc-3d57-4ca6-a73e-cdc13e4834a3",
+    "created_at": "2025-12-26T20:51:22.539Z",
+    "status": "new",
+    "internal_notes": null,
+    "indicative_offer_chf": null,
+    "files": []
   }
 ]
