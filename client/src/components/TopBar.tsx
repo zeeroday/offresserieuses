@@ -125,6 +125,11 @@ export default function TopBar({ variant, lang: initialLang = "fr", onLogout, sh
           </Link>
           <div className="flex items-center gap-2">
             {renderLangPills()}
+            {showLogout && (
+              <span className="text-xs text-muted-foreground" data-testid="text-admin-identity">
+                {t(lang, "admin.loggedAs" as any)} {t(lang, "admin.identity" as any)}
+              </span>
+            )}
             {showLogout && onLogout && (
               <button
                 type="button"
