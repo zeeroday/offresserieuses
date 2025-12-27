@@ -212,7 +212,7 @@ export default function AdminDetail() {
     const pdfUrl = `${window.location.origin}/api/admin/submissions/${id}/pdf`;
     const message = `${t(lang, "admin.message.greeting")}
 
-${submission.brand} ${submission.model}, ${submission.year}, ${submission.mileage.toLocaleString()} km
+${submission.brand} ${submission.model}, ${submission.year}, ${typeof submission.mileage === "number" ? submission.mileage.toLocaleString() : "-"} km
 
 ${offerLine}
 
@@ -527,7 +527,7 @@ ${t(lang, "admin.message.dossier")} ${pdfUrl}`;
                 <div data-testid="text-year">{submission.year}</div>
 
                 <div className="text-muted-foreground">{t(lang, "admin.info.mileage")}:</div>
-                <div data-testid="text-mileage">{submission.mileage.toLocaleString()} km</div>
+                <div data-testid="text-mileage">{typeof submission.mileage === "number" ? submission.mileage.toLocaleString() : "-"} km</div>
 
                 <div className="text-muted-foreground">{t(lang, "admin.info.fuel")}:</div>
                 <div data-testid="text-fuel">{submission.fuel}</div>
