@@ -131,8 +131,7 @@ export default function AdminDetail() {
         setTimeout(() => setQuickStatus("idle"), 3000);
         return;
       }
-      const updated = await res.json();
-      setSubmission(updated);
+      await res.json();
       setQuickStatus("saved");
       setTimeout(() => setQuickStatus("idle"), 1500);
     } catch {
