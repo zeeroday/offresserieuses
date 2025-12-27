@@ -1,0 +1,67 @@
+[COST MODE: ULTRA-LOW + DO-NOT-BREAK]
+Minimize tokens/compute. Preserve working prototype.
+
+HARD RULES:
+1) Touch ONLY listed files.
+2) No backend changes. No new dependencies.
+3) Do NOT change submit/uploads behavior or wizard steps.
+4) Keep existing success screen + uploads panel intact; only extend it.
+5) Output ONLY full contents of changed files + REPORT (max 10 lines).
+
+GOAL:
+After successful submit, display the FREE AI estimate range and offer a button to request an Expert 24h offer (intent capture only).
+
+FILES (only):
+- client/src/pages/sell.tsx
+- shared/i18n.ts
+
+TASKS:
+1) shared/i18n.ts:
+   Add keys for FR/EN/DE/IT:
+   - sell.ai.title
+   - sell.ai.subtitle
+   - sell.ai.rangeLabel
+   - sell.ai.disclaimer
+   - sell.expert.title
+   - sell.expert.subtitle
+   - sell.expert.cta
+   - sell.expert.confirmation
+   Suggested FR copy (keep concise):
+     sell.ai.title: "Estimation instantanée (gratuite)"
+     sell.ai.subtitle: "Fourchette indicative basée sur les informations fournies."
+     sell.ai.rangeLabel: "Valeur estimée"
+     sell.ai.disclaimer: "Estimation automatisée. Une offre finale peut varier après vérification."
+     sell.expert.title: "Offre expert (24h)"
+     sell.expert.subtitle: "Analyse par TED Automobile sur base des photos et documents."
+     sell.expert.cta: "Demander l’offre expert"
+     sell.expert.confirmation: "Demande envoyée. Nous vous contacterons sous 24h ouvrées."
+   Provide equivalent short translations in EN/DE/IT.
+
+2) client/src/pages/sell.tsx:
+   - When POST /api/submit succeeds, store the returned fields in state:
+     ai_estimate_min_chf, ai_estimate_max_chf, valuation_track.
+   - On success screen (where you show the reference ID), add a new section ABOVE the uploads status panel:
+     a) Show sell.ai.title + sell.ai.subtitle
+     b) Show the range (formatted CHF with thousands separator):
+        "CHF {min} – {max}"
+        If either is missing, show "-" (do not crash).
+     c) Show sell.ai.disclaimer in small muted text.
+   - Add an "Expert 24h" call-to-action section under the AI estimate:
+     - Button text: sell.expert.cta
+     - On click: show a simple inline confirmation text (sell.expert.confirmation) and disable the button.
+     - Also set a local state flag like expertRequested=true (UI only).
+   - Do NOT change how uploads run or display; keep them exactly as-is.
+
+ACCEPTANCE TEST:
+- Manual:
+  - Submit /sell successfully → success screen shows AI range + disclaimer.
+  - Click "Demander l’offre expert" → confirmation appears and button disables.
+  - Uploads panel remains unchanged and still works.
+
+REPORT:
+REPORT
+- Step: M2/3
+- Goal: Show AI estimate + Expert 24h CTA on success
+- Files changed:
+- Verify:
+- Remaining: M3/3

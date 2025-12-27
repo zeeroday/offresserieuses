@@ -105,6 +105,9 @@ export default function Sell() {
   const [loading, setLoading] = useState(false);
   const [successId, setSuccessId] = useState<string | null>(null);
   const [stepErrors, setStepErrors] = useState<string[]>([]);
+  const [aiEstimateMin, setAiEstimateMin] = useState<number | null>(null);
+  const [aiEstimateMax, setAiEstimateMax] = useState<number | null>(null);
+  const [expertRequested, setExpertRequested] = useState(false);
 
   const [carteGrisePhotos, setCarteGrisePhotos] = useState<File[]>([]);
   const [carteGrisePhotoWarning, setCarteGrisePhotoWarning] = useState(false);
@@ -267,6 +270,8 @@ export default function Sell() {
         setErrors(data.errors);
       } else if (data.id) {
         setSuccessId(data.id);
+        setAiEstimateMin(data.ai_estimate_min_chf ?? null);
+        setAiEstimateMax(data.ai_estimate_max_chf ?? null);
         runUploads(data.id);
       }
     } catch {
@@ -288,6 +293,9 @@ export default function Sell() {
     setSuccessId(null);
     setStep(1);
     setStepErrors([]);
+    setAiEstimateMin(null);
+    setAiEstimateMax(null);
+    setExpertRequested(false);
     setCarteGrisePhotos([]);
     setCarteGrisePhotoWarning(false);
     setCarteGrisePdf(null);
@@ -368,6 +376,11 @@ export default function Sell() {
     3: t(lang, "sell.step3.title"),
   };
 
+  function formatCHF(val: number | null): string {
+    if (val === null) return "-";
+    return val.toLocaleString("fr-CH");
+  }
+
   if (successId) {
     return (
       <div className="min-h-screen bg-background flex flex-col">
@@ -384,6 +397,46 @@ export default function Sell() {
               <p className="font-mono text-sm text-green-600 dark:text-green-500 mt-2" data-testid="text-success-id">
                 {successId}
               </p>
+            </div>
+
+            {/* AI Estimate Section */}
+            <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded p-4 mb-4 text-left" data-testid="panel-ai-estimate">
+              <h3 className="font-semibold text-blue-800 dark:text-blue-300 mb-1" data-testid="text-ai-title">
+                {t(lang, "sell.ai.title")}
+              </h3>
+              <p className="text-sm text-blue-700 dark:text-blue-400 mb-2">
+                {t(lang, "sell.ai.subtitle")}
+              </p>
+              <p className="text-lg font-bold text-blue-900 dark:text-blue-200" data-testid="text-ai-range">
+                {t(lang, "sell.ai.rangeLabel")}: CHF {formatCHF(aiEstimateMin)} – {formatCHF(aiEstimateMax)}
+              </p>
+              <p className="text-xs text-blue-600 dark:text-blue-500 mt-2">
+                {t(lang, "sell.ai.disclaimer")}
+              </p>
+            </div>
+
+            {/* Expert 24h CTA */}
+            <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded p-4 mb-6 text-left" data-testid="panel-expert">
+              <h3 className="font-semibold text-amber-800 dark:text-amber-300 mb-1">
+                {t(lang, "sell.expert.title")}
+              </h3>
+              <p className="text-sm text-amber-700 dark:text-amber-400 mb-3">
+                {t(lang, "sell.expert.subtitle")}
+              </p>
+              {expertRequested ? (
+                <p className="text-sm text-green-700 dark:text-green-400 font-medium" data-testid="text-expert-confirmation">
+                  {t(lang, "sell.expert.confirmation")}
+                </p>
+              ) : (
+                <Button
+                  onClick={() => setExpertRequested(true)}
+                  variant="default"
+                  className="w-full"
+                  data-testid="button-expert-cta"
+                >
+                  {t(lang, "sell.expert.cta")}
+                </Button>
+              )}
             </div>
 
             <div className="bg-muted border border-border rounded p-4 mb-6 text-left" data-testid="panel-uploads">
