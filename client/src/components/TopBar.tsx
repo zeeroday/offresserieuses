@@ -2,7 +2,6 @@ import { useState } from "react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { type Lang, LANGS, t } from "../../../shared/i18n";
-import logoImg from "@/assets/logo_ted_2.png";
 
 interface TopBarProps {
   variant: "public" | "admin";
@@ -62,7 +61,9 @@ export default function TopBar({ variant, lang: initialLang = "fr" }: TopBarProp
             </Button>
           </Link>
           <Link href={`/admin?lang=${lang}`}>
-            <img src={logoImg} alt="AutoEvalSwiss" className="h-8 cursor-pointer" data-testid="img-topbar-logo" />
+            <span className="font-semibold text-foreground cursor-pointer" data-testid="text-topbar-logo">
+              AutoEvalSwiss
+            </span>
           </Link>
           <div className="flex items-center gap-2">
             {renderLangPills()}
@@ -77,28 +78,39 @@ export default function TopBar({ variant, lang: initialLang = "fr" }: TopBarProp
 
   return (
     <header className="sticky top-0 z-50 bg-background border-b">
-      {/* Row A: Menu row */}
-      <div className="max-w-4xl mx-auto px-4 py-2 flex items-center justify-between gap-2 border-b border-border/40">
-        <div className="flex items-center gap-3">
+      {/* Row A: Menu area (2 lines on mobile) */}
+      <div className="max-w-4xl mx-auto px-4 py-2 space-y-2 border-b border-border/40">
+        {/* Line 1: Nav links */}
+        <div className="flex items-center gap-4 overflow-x-auto">
           <Link href={`/?lang=${lang}`}>
-            <span className="text-sm text-muted-foreground cursor-pointer hover:text-foreground" data-testid="link-home">
+            <span className="text-sm text-muted-foreground cursor-pointer hover:text-foreground whitespace-nowrap" data-testid="link-home">
               {t(lang, "nav.home")}
             </span>
           </Link>
           <Link href={`/sell?lang=${lang}`}>
-            <span className="text-sm text-muted-foreground cursor-pointer hover:text-foreground" data-testid="link-estimate">
+            <span className="text-sm text-muted-foreground cursor-pointer hover:text-foreground whitespace-nowrap" data-testid="link-estimate">
               {t(lang, "nav.startEvaluation")}
             </span>
           </Link>
         </div>
-        <div className="flex items-center gap-2 flex-wrap">
+        {/* Line 2: Pills + CTA */}
+        <div className="flex items-center justify-end gap-2 flex-wrap">
           {renderLangPills()}
           <Link href={`/sell?lang=${lang}`}>
-            <Button size="sm" data-testid="button-topbar-estimate">
-              {t(lang, "nav.startEvaluation")}
+            <Button size="sm" className="px-3 py-1 text-xs" data-testid="button-topbar-estimate">
+              {t(lang, "home.cta.primary")}
             </Button>
           </Link>
         </div>
+      </div>
+
+      {/* Row B: Brand row */}
+      <div className="text-center py-3">
+        <Link href={`/?lang=${lang}`}>
+          <span className="text-xl font-bold text-foreground cursor-pointer" data-testid="text-topbar-logo">
+            AutoEvalSwiss
+          </span>
+        </Link>
       </div>
 
       {/* Row C: Operator line */}
