@@ -126,6 +126,7 @@ export function buildSubmissionPdf(submission: Submission): Promise<Buffer> {
     doc.text(`Status: ${normalizeStatus(submission.status)}`);
     doc.text(`Indicative Offer: ${submission.indicative_offer_chf ? "CHF " + submission.indicative_offer_chf.toLocaleString() : "—"}`);
     doc.text(`Expert 24h requested: ${submission.expert_requested ? "Yes" : "No"}${submission.expert_requested_at ? ` (${formatDate(submission.expert_requested_at)})` : ""}`);
+    doc.text(`Urgency: ${submission.urgency_to_sell || "-"}`);
     doc.text("Internal Notes:");
     doc.text(emVal(submission.internal_notes));
     doc.moveDown(1);

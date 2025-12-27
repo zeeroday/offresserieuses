@@ -30,6 +30,7 @@ const initialForm = {
   last_inspection_date: "",
   accept_terms: false,
   consent_contact: false,
+  urgency_to_sell: "just_checking",
 };
 
 type UploadStatus = "pending" | "uploading" | "done" | "error" | "skipped";
@@ -259,6 +260,7 @@ export default function Sell() {
       last_inspection_date: form.last_inspection_date || null,
       accept_terms: form.accept_terms,
       consent_contact: form.consent_contact,
+      urgency_to_sell: form.urgency_to_sell,
     };
 
     try {
@@ -797,6 +799,25 @@ export default function Sell() {
                     className="w-full border border-border rounded px-3 py-2 bg-background text-foreground min-h-[80px]"
                     data-testid="textarea-notes"
                   />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-foreground mb-2">{t(lang, "sell.urgency.label")}</label>
+                  <div className="space-y-2" data-testid="radio-group-urgency">
+                    {(["asap_7d", "weeks_2_4", "no_rush", "just_checking"] as const).map((opt) => (
+                      <label key={opt} className="flex items-center gap-2 text-sm text-foreground cursor-pointer">
+                        <input
+                          type="radio"
+                          name="urgency_to_sell"
+                          value={opt}
+                          checked={form.urgency_to_sell === opt}
+                          onChange={handleChange}
+                          data-testid={`radio-urgency-${opt}`}
+                        />
+                        {t(lang, `sell.urgency.${opt}` as any)}
+                      </label>
+                    ))}
+                  </div>
                 </div>
 
                 <div className="flex items-start gap-2">

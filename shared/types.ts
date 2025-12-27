@@ -2,6 +2,8 @@ export type Status = "new" | "reviewing" | "offered" | "rejected";
 
 export type Fuel = "essence" | "diesel" | "hybride" | "électrique" | "autre";
 
+export type UrgencyToSell = "asap_7d" | "weeks_2_4" | "no_rush" | "just_checking";
+
 export type Gearbox = "manuelle" | "automatique";
 
 export type FileKind = "registration_photo" | "registration_pdf" | "vehicle_photo";
@@ -40,5 +42,6 @@ export interface Submission {
   valuation_track?: "ai_free" | "expert_24h" | null;
   expert_requested?: boolean | null;
   expert_requested_at?: string | null;
+  urgency_to_sell?: UrgencyToSell | null;
   files?: FileRef[];
 }

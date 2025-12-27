@@ -454,6 +454,13 @@ ${t(lang, "admin.message.dossier")} ${pdfUrl}`;
                     ? `${t(lang, "admin.expertRequested.yes")}${submission.expert_requested_at ? ` (${formatDate(submission.expert_requested_at)})` : ""}`
                     : t(lang, "admin.expertRequested.no")}
                 </div>
+
+                <div className="text-muted-foreground">{t(lang, "admin.urgency.label")}:</div>
+                <div data-testid="text-urgency">
+                  {submission.urgency_to_sell
+                    ? t(lang, `sell.urgency.${submission.urgency_to_sell}` as any)
+                    : "-"}
+                </div>
               </div>
 
               <hr className="border-border" />

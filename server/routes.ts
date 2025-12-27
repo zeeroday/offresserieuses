@@ -8,10 +8,11 @@ import { storage } from "./storage";
 import { createSubmission, listSubmissions, getSubmission, updateSubmission, addFiles } from "./storage/store";
 import { checkPassword, setAdminCookie, clearAdminCookie, requireAdmin } from "./adminAuth";
 import { buildSubmissionPdf } from "./pdf";
-import type { Fuel, Gearbox, Status, FileRef, FileKind } from "../shared/types";
+import type { Fuel, Gearbox, Status, FileRef, FileKind, UrgencyToSell } from "../shared/types";
 
 const VALID_FUELS: Fuel[] = ["essence", "diesel", "hybride", "électrique", "autre"];
 const VALID_GEARBOXES: Gearbox[] = ["manuelle", "automatique"];
+const VALID_URGENCIES: UrgencyToSell[] = ["asap_7d", "weeks_2_4", "no_rush", "just_checking"];
 const VALID_STATUSES: Status[] = ["new", "reviewing", "offered", "rejected"];
 const VALID_KINDS: FileKind[] = ["registration_photo", "registration_pdf", "vehicle_photo"];
 
@@ -95,6 +96,11 @@ export async function registerRoutes(
       errors.consent_contact = "Vous devez consentir à être contacté";
     }
 
+    // Urgency
+    const urgency_to_sell: UrgencyToSell = body.urgency_to_sell && VALID_URGENCIES.includes(body.urgency_to_sell)
+      ? body.urgency_to_sell
+      : "just_checking";
+
     if (Object.keys(errors).length > 0) {
       return res.status(400).json({ errors });
     }
@@ -129,6 +135,7 @@ export async function registerRoutes(
         ai_estimate_min_chf,
         ai_estimate_max_chf,
         valuation_track,
+        urgency_to_sell,
       });
 
       return res.status(200).json({

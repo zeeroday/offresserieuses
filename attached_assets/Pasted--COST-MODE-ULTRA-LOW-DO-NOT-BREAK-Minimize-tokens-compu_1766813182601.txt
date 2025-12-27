@@ -1,0 +1,80 @@
+[COST MODE: ULTRA-LOW + DO-NOT-BREAK]
+Minimize tokens/compute. Preserve working prototype.
+
+HARD RULES:
+1) Touch ONLY listed files.
+2) No new dependencies.
+3) Preserve existing validations and routes; only extend them minimally.
+4) Do NOT change uploads logic, admin auth, or PDF image embedding.
+5) Output ONLY full contents of changed files + REPORT (max 12 lines).
+
+GOAL:
+Add "urgency_to_sell" field to /sell Step 3, persist it in submission, show in AdminDetail, and include it in PDF summary.
+
+FILES (only):
+- shared/types.ts
+- server/routes.ts
+- shared/i18n.ts
+- client/src/pages/sell.tsx
+- client/src/pages/adminDetail.tsx
+- server/pdf.ts
+
+TASKS:
+1) shared/types.ts:
+   - Add type:
+     export type UrgencyToSell = "asap_7d" | "weeks_2_4" | "no_rush" | "just_checking";
+   - Add to Submission:
+     urgency_to_sell?: UrgencyToSell | null
+
+2) shared/i18n.ts:
+   Add keys for FR/EN/DE/IT:
+   - sell.urgency.label
+   - sell.urgency.asap_7d
+   - sell.urgency.weeks_2_4
+   - sell.urgency.no_rush
+   - sell.urgency.just_checking
+   - admin.urgency.label
+   Keep copies short:
+   FR label: "Quand souhaitez-vous vendre ?"
+   EN: "When do you want to sell?"
+   DE: "Wann möchten Sie verkaufen?"
+   IT: "Quando vuoi vendere?"
+
+3) client/src/pages/sell.tsx:
+   - In Step 3 (contact/consent step), add a simple radio group (4 options) for urgency_to_sell.
+   - Default selection: "just_checking" (cheap + avoids extra validation errors).
+   - Ensure selected value is sent in POST /api/submit body as urgency_to_sell.
+   - No other UI changes.
+
+4) server/routes.ts:
+   - In POST /api/submit:
+     - Read urgency_to_sell.
+     - If missing/empty → set to "just_checking".
+     - Validate it is one of the 4 allowed values; else 400 with:
+       errors.urgency_to_sell = "Invalid value"
+     - Save urgency_to_sell in submission object.
+   - Keep all existing validations unchanged.
+
+5) client/src/pages/adminDetail.tsx:
+   - Display urgency under Seller/Vehicle section as:
+     admin.urgency.label + translated value (reuse sell.* option labels via t()).
+     If null, show "-".
+
+6) server/pdf.ts:
+   - Add line in summary section:
+     "Urgency: <translated label or raw value>" (simple is OK; if translation is hard in server, print raw enum)
+   - Must not break existing PDF generation.
+
+ACCEPTANCE TEST:
+- Manual:
+  - /sell Step 3 → choose "ASAP (7 days)" → submit → admin detail shows urgency.
+- API:
+  - POST /api/submit with urgency_to_sell:"no_rush" → stored in submissions.json.
+
+REPORT:
+REPORT
+- Step: A1/1
+- Goal: Add urgency_to_sell end-to-end
+- Files changed:
+- Verify:
+- Remaining: None
