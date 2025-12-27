@@ -4,7 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import TopBar from "@/components/TopBar";
 import { type Lang, defaultLang, LANGS, t } from "../../../shared/i18n";
 import logoImg from "@/assets/logo_ted_2.png";
-import { Check, Shield, FileText } from "lucide-react";
+import { Check } from "lucide-react";
 
 export default function Home() {
   const search = useSearch();
@@ -30,6 +30,10 @@ export default function Home() {
             src={logoImg}
             alt="AutoEvalSwiss"
             className="h-12 md:h-14 mx-auto"
+            width={220}
+            height={56}
+            decoding="async"
+            loading="eager"
             data-testid="img-home-logo"
           />
 
@@ -83,15 +87,15 @@ export default function Home() {
           {/* Trust badges */}
           <div className="flex items-center justify-center gap-2 flex-wrap pt-2" data-testid="trust-badges">
             <Badge variant="secondary" className="text-xs gap-1">
-              <span>CH</span>
+              <span>🇨🇭</span>
               {trustBadges[lang][0]}
             </Badge>
             <Badge variant="secondary" className="text-xs gap-1">
-              <Shield className="w-3 h-3" />
+              <span>🔒</span>
               {trustBadges[lang][1]}
             </Badge>
             <Badge variant="secondary" className="text-xs gap-1">
-              <FileText className="w-3 h-3" />
+              <span>📝</span>
               {trustBadges[lang][2]}
             </Badge>
           </div>
