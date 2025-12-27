@@ -1,0 +1,47 @@
+[COST MODE: ULTRA-LOW]
+You MUST minimize compute and tokens.
+
+HARD RULES (do not violate):
+1) Read ONLY the files explicitly listed under FILES. Do NOT scan the repo.
+2) Change ONLY what is required to meet the GOAL. No refactors, no beautification, no “nice-to-haves”.
+3) No new dependencies. No new folders unless explicitly requested.
+4) Output ONLY:
+   - Full contents of changed files (and nothing else)
+   - REPORT (max 8 lines)
+5) If the task cannot be done within these constraints, stop and output:
+   - "BLOCKED: <1 sentence reason>" and nothing else.
+6) Keep edits minimal: prefer small, local changes; avoid touching unrelated code.
+7) Do not regenerate large files. Preserve existing structure.
+8) Do not add logging, telemetry, analytics, or deployment steps.
+9) No deploy, no Vercel mention.
+
+GOAL:
+Replace the language dropdown with inline language pills (flags + FR/EN/DE/IT) and show the same switcher on BOTH public and admin TopBars, switching language without navigation refresh.
+
+FILES (only):
+- client/src/components/TopBar.tsx
+
+TASKS:
+1) Replace any <select>/<dropdown> language UI with inline clickable pills:
+   🇫🇷 FR  🇬🇧 EN  🇩🇪 DE  🇮🇹 IT
+   - Highlight active language.
+2) Implement instant language switching:
+   - Update URL ?lang=xx using history.replaceState (preserve pathname + other query params).
+   - Update local React state so UI text updates immediately.
+3) Ensure language pills appear on BOTH public and admin variants of TopBar.
+4) Ensure TopBar labels use t(lang, ...) so admin labels ("Admin", "Back to site") and public labels update with lang.
+5) Ensure links preserve lang:
+   - Brand/home link -> "/?lang=<lang>"
+   - CTA -> "/sell?lang=<lang>"
+
+ACCEPTANCE TEST:
+- Manual: Open "/admin?lang=de" then click "🇫🇷 FR" pill → URL becomes "?lang=fr" and TopBar labels change to French without a page reload feel.
+- API: N/A
+
+REPORT:
+REPORT
+- Step: A/3
+- Goal: Language pills everywhere + instant switch
+- Files changed: client/src/components/TopBar.tsx
+- Verify: /, /sell, /admin all show pills and keep lang in links
+- Remaining: C then D
