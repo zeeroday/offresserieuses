@@ -3,9 +3,11 @@ import { Link, useParams, useSearch } from "wouter";
 import type { Submission, Status, FileRef, FileKind } from "../../../shared/types";
 import { t, type Lang, defaultLang, LANGS } from "../../../shared/i18n";
 import TopBar from "@/components/TopBar";
-import { FileText, X, Download, ExternalLink } from "lucide-react";
+import { FileText, X, Download, ExternalLink, Copy, Check } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 const STATUSES: Status[] = ["new", "reviewing", "offered", "rejected"];
+const QUICK_STATUSES: Status[] = ["new", "reviewing", "offered"];
 
 function getLangFromSearch(search: string): Lang {
   const params = new URLSearchParams(search);
@@ -44,6 +46,7 @@ export default function AdminDetail() {
   const [unauthorized, setUnauthorized] = useState(false);
   const [submission, setSubmission] = useState<Submission | null>(null);
   const [lightboxFile, setLightboxFile] = useState<FileRef | null>(null);
+  const [copied, setCopied] = useState(false);
 
   const [status, setStatus] = useState<Status>("new");
   const [internalNotes, setInternalNotes] = useState("");
@@ -200,6 +203,29 @@ export default function AdminDetail() {
     return t(lang, key as any);
   }
 
+  async function handleCopyMessage() {
+    if (!submission) return;
+    const offerLine = indicativeOffer.trim()
+      ? `${t(lang, "admin.message.offerLine")} ${Number(indicativeOffer).toLocaleString()}`
+      : t(lang, "admin.message.offerPending");
+    const pdfUrl = `${window.location.origin}/api/admin/submissions/${id}/pdf`;
+    const message = `${t(lang, "admin.message.greeting")}
+
+${submission.brand} ${submission.model}, ${submission.year}, ${submission.mileage.toLocaleString()} km
+
+${offerLine}
+
+${t(lang, "admin.message.dossier")} ${pdfUrl}`;
+
+    try {
+      await navigator.clipboard.writeText(message);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Fallback: do nothing
+    }
+  }
+
   function renderImageItem(file: FileRef) {
     const url = fileUrl(file);
     const downloadUrl = fileDownloadUrl(file);
@@ -349,6 +375,16 @@ export default function AdminDetail() {
                 >
                   {t(lang, "admin.detail.downloadPhotos")}
                 </a>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleCopyMessage}
+                  className="gap-1"
+                  data-testid="button-copy-message"
+                >
+                  {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                  {copied ? t(lang, "admin.copied") : t(lang, "admin.copyMessage")}
+                </Button>
               </div>
             )}
           </div>
@@ -440,6 +476,24 @@ export default function AdminDetail() {
                       <option key={s} value={s}>{translateStatus(s)}</option>
                     ))}
                   </select>
+                </div>
+
+                <div>
+                  <span className="block text-sm font-medium mb-1">{t(lang, "admin.quickActions")}</span>
+                  <div className="flex flex-wrap gap-2" data-testid="quick-actions">
+                    {QUICK_STATUSES.map((s) => (
+                      <Button
+                        key={s}
+                        type="button"
+                        variant={status === s ? "default" : "outline"}
+                        size="sm"
+                        onClick={() => setStatus(s)}
+                        data-testid={`button-quick-${s}`}
+                      >
+                        {translateStatus(s)}
+                      </Button>
+                    ))}
+                  </div>
                 </div>
 
                 <div>

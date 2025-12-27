@@ -168,6 +168,15 @@ export const dict = {
     "status.reviewing": "En cours",
     "status.offered": "Offre faite",
     "status.rejected": "Refusé",
+    "status.closed": "Clôturé",
+
+    "admin.quickActions": "Actions rapides",
+    "admin.copyMessage": "Copier message",
+    "admin.copied": "Copié",
+    "admin.message.greeting": "Bonjour,",
+    "admin.message.offerPending": "Offre en attente",
+    "admin.message.offerLine": "Offre indicative: CHF",
+    "admin.message.dossier": "Dossier PDF:",
 
     "common.submit": "Envoyer",
     "common.loading": "Chargement...",
@@ -335,6 +344,15 @@ export const dict = {
     "status.reviewing": "Reviewing",
     "status.offered": "Offered",
     "status.rejected": "Rejected",
+    "status.closed": "Closed",
+
+    "admin.quickActions": "Quick actions",
+    "admin.copyMessage": "Copy message",
+    "admin.copied": "Copied",
+    "admin.message.greeting": "Hello,",
+    "admin.message.offerPending": "Offer pending",
+    "admin.message.offerLine": "Indicative offer: CHF",
+    "admin.message.dossier": "PDF dossier:",
 
     "common.submit": "Submit",
     "common.loading": "Loading...",
@@ -502,6 +520,15 @@ export const dict = {
     "status.reviewing": "In Bearbeitung",
     "status.offered": "Angebot gemacht",
     "status.rejected": "Abgelehnt",
+    "status.closed": "Geschlossen",
+
+    "admin.quickActions": "Schnellaktionen",
+    "admin.copyMessage": "Nachricht kopieren",
+    "admin.copied": "Kopiert",
+    "admin.message.greeting": "Guten Tag,",
+    "admin.message.offerPending": "Angebot ausstehend",
+    "admin.message.offerLine": "Unverbindliches Angebot: CHF",
+    "admin.message.dossier": "PDF-Dossier:",
 
     "common.submit": "Absenden",
     "common.loading": "Wird geladen...",
@@ -669,6 +696,15 @@ export const dict = {
     "status.reviewing": "In revisione",
     "status.offered": "Offerta fatta",
     "status.rejected": "Rifiutato",
+    "status.closed": "Chiuso",
+
+    "admin.quickActions": "Azioni rapide",
+    "admin.copyMessage": "Copia messaggio",
+    "admin.copied": "Copiato",
+    "admin.message.greeting": "Buongiorno,",
+    "admin.message.offerPending": "Offerta in attesa",
+    "admin.message.offerLine": "Offerta indicativa: CHF",
+    "admin.message.dossier": "Dossier PDF:",
 
     "common.submit": "Invia",
     "common.loading": "Caricamento...",

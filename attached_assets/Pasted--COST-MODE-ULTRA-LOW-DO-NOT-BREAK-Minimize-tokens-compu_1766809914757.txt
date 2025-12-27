@@ -1,0 +1,58 @@
+[COST MODE: ULTRA-LOW + DO-NOT-BREAK]
+Minimize tokens/compute. Preserve the working prototype.
+
+HARD RULES:
+1) Touch ONLY listed files.
+2) No backend changes.
+3) No new dependencies.
+4) Do not change admin auth/session behavior.
+5) Do not remove existing gallery/PDF download features.
+6) Output ONLY full contents of changed files + REPORT (max 10 lines).
+
+GOAL:
+Speed up TED processing: add status quick-action buttons and a copyable WhatsApp/SMS message template in admin detail.
+
+FILES (only):
+- client/src/pages/adminDetail.tsx
+- shared/i18n.ts
+
+TASKS:
+1) client/src/pages/adminDetail.tsx:
+   - Add a "Quick actions" UI block near the Status field:
+     Buttons: New, Reviewing, Offered, Closed
+     Clicking a button updates the existing status input/select value in state (same state used by Save).
+     Do NOT auto-save; keep Save as the only persistence action.
+   - Add a "Copy message" button near the top (next to Download PDF is fine):
+     When clicked, it copies a message to clipboard with:
+       - Greeting
+       - Vehicle: brand model, year, mileage
+       - Offer line: if indicative_offer_chf exists -> "Indicative offer: CHF X"; else -> translated "Offer pending"
+       - PDF line: "Dossier PDF:" + window.location.origin + `/api/admin/submissions/${id}/pdf`
+     Show a small "Copied" feedback for ~2 seconds.
+   - Keep current language handling (lang param) and i18n usage.
+
+2) shared/i18n.ts:
+   - Add minimal keys FR/EN/DE/IT:
+     admin.quickActions
+     admin.copyMessage
+     admin.copied
+     admin.message.offerPending
+     admin.status.new
+     admin.status.reviewing
+     admin.status.offered
+     admin.status.closed
+   - Keep translations short and professional.
+
+ACCEPTANCE TEST:
+- Manual:
+  - Open /admin/:id → click quick status buttons → status changes → Save persists after refresh.
+  - Click "Copy message" → clipboard contains message + correct PDF URL; shows "Copied".
+- API: N/A
+
+REPORT:
+REPORT
+- Step: 3/3 (ADMIN-WORKFLOW)
+- Goal: Quick status actions + copyable message
+- Files changed:
+- Verify: Status buttons update state; message copies; no regressions
+- Remaining: None
