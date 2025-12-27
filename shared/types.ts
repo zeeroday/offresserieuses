@@ -35,5 +35,8 @@ export interface Submission {
   internal_notes?: string | null;
   indicative_offer_chf?: number | null;
   last_inspection_date?: string | null;
+  ai_estimate_min_chf?: number | null;
+  ai_estimate_max_chf?: number | null;
+  valuation_track?: "ai_free" | "expert_24h" | null;
   files?: FileRef[];
 }

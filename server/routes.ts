@@ -100,6 +100,18 @@ export async function registerRoutes(
     }
 
     try {
+      // Compute AI indicative price range
+      const currentYear = new Date().getFullYear();
+      const age = Math.max(0, currentYear - year);
+      const base = 35000;
+      const ageFactor = Math.pow(0.88, age);
+      const mileagePenalty = mileage * 0.03;
+      const raw = Math.max(1000, base * ageFactor - mileagePenalty);
+      const rounded = Math.round(raw / 100) * 100;
+      const ai_estimate_min_chf = Math.round((rounded * 0.92) / 100) * 100;
+      const ai_estimate_max_chf = Math.round((rounded * 1.08) / 100) * 100;
+      const valuation_track = "ai_free" as const;
+
       const submission = createSubmission({
         seller_name: body.seller_name.trim(),
         phone: body.phone?.trim() || "",
@@ -114,9 +126,17 @@ export async function registerRoutes(
         expected_price_chf: body.expected_price_chf ? Number(body.expected_price_chf) : null,
         notes: body.notes?.trim() || null,
         last_inspection_date: lastInspectionDate,
+        ai_estimate_min_chf,
+        ai_estimate_max_chf,
+        valuation_track,
       });
 
-      return res.status(200).json({ id: submission.id });
+      return res.status(200).json({
+        id: submission.id,
+        ai_estimate_min_chf,
+        ai_estimate_max_chf,
+        valuation_track,
+      });
     } catch {
       return res.status(500).json({ error: "storage_failed" });
     }
