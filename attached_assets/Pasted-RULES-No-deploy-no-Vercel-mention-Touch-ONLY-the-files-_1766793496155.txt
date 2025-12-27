@@ -1,0 +1,54 @@
+RULES:
+- No deploy, no Vercel mention.
+- Touch ONLY the files listed below.
+- No new dependencies.
+- Output ONLY full contents of changed files + REPORT.
+
+GOAL:
+1) Fully translate /admin and /admin/:id for FR/EN/DE/IT using shared/i18n.ts.
+2) Add a working "Download" button next to "Open" for EACH image in AdminDetail gallery.
+3) Implement backend support so download forces attachment via ?download=1 on the existing file endpoint.
+
+FILES (only):
+- shared/i18n.ts
+- client/src/pages/admin.tsx
+- client/src/pages/adminDetail.tsx
+- server/routes.ts
+
+TASKS:
+A) shared/i18n.ts
+- Ensure all admin keys exist and are translated FR/EN/DE/IT:
+  admin.title, admin.operatorLine, admin.password, admin.login, admin.logout, admin.refresh,
+  admin.noSubmissions, admin.open,
+  admin.detail.title, admin.detail.backToList, admin.detail.downloadPdf, admin.detail.save,
+  admin.files.title, admin.files.none,
+  admin.files.registrationPhotos, admin.files.registrationPdf, admin.files.vehiclePhotos,
+  admin.files.open, admin.files.download,
+  admin.files.count (use {count})
+  status.* translations too
+
+B) client/src/pages/admin.tsx
+- Replace any hardcoded labels with t(lang, key)
+- Ensure lang is taken from ?lang (default fr) and preserved when navigating to /admin/:id
+
+C) client/src/pages/adminDetail.tsx
+- Replace hardcoded labels with t(lang, key)
+- For each image item, show two links/buttons:
+  - Open: href = `/api/admin/submissions/${id}/files/${file.id}`
+  - Download: href = `/api/admin/submissions/${id}/files/${file.id}?download=1`
+- For PDFs, keep Download link (already).
+- Preserve existing gallery/modal behavior.
+
+D) server/routes.ts
+- In GET /api/admin/submissions/:id/files/:fileId:
+  - If req.query.download === "1" then set Content-Disposition to attachment for ALL mime types.
+  - Otherwise keep current behavior: inline for images, attachment for PDFs.
+  - Keep all auth + path safety checks unchanged.
+
+REPORT:
+REPORT
+- Step: B4/4
+- Goal: Admin fully translated + image Download button works via ?download=1
+- Files changed:
+- How to test (5 bullets):
+- Done:

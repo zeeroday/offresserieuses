@@ -1,9 +1,22 @@
 import { useState, useEffect, useCallback } from "react";
-import { Link } from "wouter";
-import type { Submission } from "../../../shared/types";
+import { Link, useSearch } from "wouter";
+import type { Submission, Status } from "../../../shared/types";
+import { t, type Lang, defaultLang, LANGS } from "../../../shared/i18n";
 import TopBar from "@/components/TopBar";
 
+function getLangFromSearch(search: string): Lang {
+  const params = new URLSearchParams(search);
+  const lang = params.get("lang");
+  if (LANGS.includes(lang as Lang)) {
+    return lang as Lang;
+  }
+  return defaultLang;
+}
+
 export default function Admin() {
+  const search = useSearch();
+  const lang = getLangFromSearch(search);
+
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -20,7 +33,7 @@ export default function Admin() {
       if (res.status === 401) {
         setLoggedIn(false);
         setSubmissions([]);
-        setError("Session expired, please login again.");
+        setError(t(lang, "admin.sessionExpired"));
         return;
       }
       if (res.ok) {
@@ -28,11 +41,11 @@ export default function Admin() {
         setSubmissions(data);
       }
     } catch {
-      setError("Network error");
+      setError(t(lang, "admin.networkError"));
     } finally {
       setListLoading(false);
     }
-  }, []);
+  }, [lang]);
 
   useEffect(() => {
     if (loggedIn) {
@@ -57,10 +70,10 @@ export default function Admin() {
         setLoggedIn(true);
         setPassword("");
       } else {
-        setError("Invalid password");
+        setError(t(lang, "admin.invalidPassword"));
       }
     } catch {
-      setError("Network error");
+      setError(t(lang, "admin.networkError"));
     } finally {
       setLoading(false);
     }
@@ -88,16 +101,21 @@ export default function Admin() {
     }
   }
 
+  function translateStatus(status: Status): string {
+    const key = `status.${status}` as const;
+    return t(lang, key as any);
+  }
+
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col">
       <TopBar variant="admin" />
       <div className="flex-1">
         <div className="max-w-4xl mx-auto px-4 py-8">
           <h1 className="text-2xl font-bold mb-1" data-testid="text-admin-title">
-            Admin — AutoEvalSwiss
+            {t(lang, "admin.title")}
           </h1>
           <p className="text-muted-foreground mb-6" data-testid="text-admin-subtitle">
-            TED Automobile (Switzerland)
+            {t(lang, "admin.operatorLine")}
           </p>
 
           {error && (
@@ -115,33 +133,33 @@ export default function Admin() {
                   className="py-2 px-4 bg-secondary text-secondary-foreground rounded-md font-medium disabled:opacity-50"
                   data-testid="button-admin-refresh"
                 >
-                  {listLoading ? "..." : "Refresh"}
+                  {listLoading ? "..." : t(lang, "admin.refresh")}
                 </button>
                 <button
                   onClick={handleLogout}
                   className="py-2 px-4 bg-destructive text-destructive-foreground rounded-md font-medium"
                   data-testid="button-admin-logout"
                 >
-                  Logout
+                  {t(lang, "admin.logout")}
                 </button>
               </div>
 
               {submissions.length === 0 ? (
                 <p className="text-muted-foreground" data-testid="text-no-submissions">
-                  No submissions yet.
+                  {t(lang, "admin.noSubmissions")}
                 </p>
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm border border-border" data-testid="table-submissions">
                     <thead className="bg-muted">
                       <tr>
-                        <th className="px-2 py-2 text-left border-b border-border">Date</th>
-                        <th className="px-2 py-2 text-left border-b border-border">Status</th>
-                        <th className="px-2 py-2 text-left border-b border-border">Canton</th>
-                        <th className="px-2 py-2 text-left border-b border-border">Vehicle</th>
-                        <th className="px-2 py-2 text-left border-b border-border">Year</th>
-                        <th className="px-2 py-2 text-left border-b border-border">Mileage</th>
-                        <th className="px-2 py-2 text-left border-b border-border">Seller</th>
+                        <th className="px-2 py-2 text-left border-b border-border">{t(lang, "admin.table.date")}</th>
+                        <th className="px-2 py-2 text-left border-b border-border">{t(lang, "admin.table.status")}</th>
+                        <th className="px-2 py-2 text-left border-b border-border">{t(lang, "admin.table.canton")}</th>
+                        <th className="px-2 py-2 text-left border-b border-border">{t(lang, "admin.table.vehicle")}</th>
+                        <th className="px-2 py-2 text-left border-b border-border">{t(lang, "admin.table.year")}</th>
+                        <th className="px-2 py-2 text-left border-b border-border">{t(lang, "admin.table.mileage")}</th>
+                        <th className="px-2 py-2 text-left border-b border-border">{t(lang, "admin.table.seller")}</th>
                         <th className="px-2 py-2 text-left border-b border-border"></th>
                       </tr>
                     </thead>
@@ -149,7 +167,7 @@ export default function Admin() {
                       {submissions.map((sub) => (
                         <tr key={sub.id} className="border-b border-border" data-testid={`row-submission-${sub.id}`}>
                           <td className="px-2 py-2">{formatDate(sub.created_at)}</td>
-                          <td className="px-2 py-2">{sub.status}</td>
+                          <td className="px-2 py-2">{translateStatus(sub.status)}</td>
                           <td className="px-2 py-2">{sub.canton}</td>
                           <td className="px-2 py-2">{sub.brand} {sub.model}</td>
                           <td className="px-2 py-2">{sub.year}</td>
@@ -157,11 +175,11 @@ export default function Admin() {
                           <td className="px-2 py-2">{sub.seller_name}</td>
                           <td className="px-2 py-2">
                             <Link
-                              href={`/admin/${sub.id}`}
+                              href={`/admin/${sub.id}?lang=${lang}`}
                               className="text-primary underline"
                               data-testid={`link-open-${sub.id}`}
                             >
-                              Open
+                              {t(lang, "admin.open")}
                             </Link>
                           </td>
                         </tr>
@@ -175,7 +193,7 @@ export default function Admin() {
             <form onSubmit={handleSubmit} className="space-y-4 max-w-md">
               <div>
                 <label htmlFor="password" className="block text-sm font-medium mb-1">
-                  Password
+                  {t(lang, "admin.password")}
                 </label>
                 <input
                   id="password"
@@ -195,7 +213,7 @@ export default function Admin() {
                 className="w-full py-2 px-4 bg-primary text-primary-foreground rounded-md font-medium disabled:opacity-50"
                 data-testid="button-admin-login"
               >
-                {loading ? "..." : "Login"}
+                {loading ? "..." : t(lang, "admin.login")}
               </button>
             </form>
           )}

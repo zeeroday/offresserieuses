@@ -1,10 +1,20 @@
 import { useState, useEffect } from "react";
-import { Link, useParams } from "wouter";
+import { Link, useParams, useSearch } from "wouter";
 import type { Submission, Status, FileRef, FileKind } from "../../../shared/types";
+import { t, type Lang, defaultLang, LANGS } from "../../../shared/i18n";
 import TopBar from "@/components/TopBar";
-import { FileText, X, Download } from "lucide-react";
+import { FileText, X, Download, ExternalLink } from "lucide-react";
 
 const STATUSES: Status[] = ["new", "reviewing", "offered", "rejected"];
+
+function getLangFromSearch(search: string): Lang {
+  const params = new URLSearchParams(search);
+  const lang = params.get("lang");
+  if (LANGS.includes(lang as Lang)) {
+    return lang as Lang;
+  }
+  return defaultLang;
+}
 
 function groupFilesByKind(files: FileRef[] | undefined): Record<FileKind, FileRef[]> {
   const grouped: Record<FileKind, FileRef[]> = {
@@ -21,12 +31,11 @@ function groupFilesByKind(files: FileRef[] | undefined): Record<FileKind, FileRe
   return grouped;
 }
 
-function isImageMime(mime: string): boolean {
-  return mime.startsWith("image/");
-}
-
 export default function AdminDetail() {
   const { id } = useParams<{ id: string }>();
+  const search = useSearch();
+  const lang = getLangFromSearch(search);
+
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [downloading, setDownloading] = useState(false);
@@ -63,7 +72,7 @@ export default function AdminDetail() {
         }
 
         if (!res.ok) {
-          setError("Failed to load submission");
+          setError(t(lang, "admin.detail.failedLoad"));
           return;
         }
 
@@ -73,14 +82,14 @@ export default function AdminDetail() {
         setInternalNotes(data.internal_notes || "");
         setIndicativeOffer(data.indicative_offer_chf?.toString() || "");
       } catch {
-        setError("Network error");
+        setError(t(lang, "admin.networkError"));
       } finally {
         setLoading(false);
       }
     }
 
     fetchData();
-  }, [id]);
+  }, [id, lang]);
 
   async function handleSave() {
     setSaving(true);
@@ -107,7 +116,7 @@ export default function AdminDetail() {
 
       if (!res.ok) {
         const data = await res.json();
-        setError(data.errors ? JSON.stringify(data.errors) : "Save failed");
+        setError(data.errors ? JSON.stringify(data.errors) : t(lang, "admin.detail.failedLoad"));
         return;
       }
 
@@ -121,7 +130,7 @@ export default function AdminDetail() {
         });
       }
     } catch {
-      setError("Network error");
+      setError(t(lang, "admin.networkError"));
     } finally {
       setSaving(false);
     }
@@ -137,13 +146,13 @@ export default function AdminDetail() {
       });
 
       if (res.status === 401) {
-        setError("Session expired, please login again.");
+        setError(t(lang, "admin.sessionExpired"));
         setDownloading(false);
         return;
       }
 
       if (!res.ok) {
-        setError("Failed to download PDF");
+        setError(t(lang, "admin.detail.failedPdf"));
         setDownloading(false);
         return;
       }
@@ -158,7 +167,7 @@ export default function AdminDetail() {
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
     } catch {
-      setError("Network error");
+      setError(t(lang, "admin.networkError"));
     } finally {
       setDownloading(false);
     }
@@ -182,8 +191,18 @@ export default function AdminDetail() {
     return `/api/admin/submissions/${id}/files/${file.id}`;
   }
 
+  function fileDownloadUrl(file: FileRef): string {
+    return `/api/admin/submissions/${id}/files/${file.id}?download=1`;
+  }
+
+  function translateStatus(s: Status): string {
+    const key = `status.${s}` as const;
+    return t(lang, key as any);
+  }
+
   function renderImageItem(file: FileRef) {
     const url = fileUrl(file);
+    const downloadUrl = fileDownloadUrl(file);
     return (
       <div
         key={file.id}
@@ -207,21 +226,32 @@ export default function AdminDetail() {
           <div className="truncate" title={file.name}>{file.name}</div>
           <div className="text-muted-foreground">{formatFileSize(file.size)}</div>
         </div>
-        <a
-          href={url}
-          target="_blank"
-          rel="noreferrer"
-          className="text-xs text-primary underline"
-          data-testid={`link-open-${file.id}`}
-        >
-          Open
-        </a>
+        <div className="flex items-center gap-2">
+          <a
+            href={url}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1 text-xs text-primary underline"
+            data-testid={`link-open-${file.id}`}
+          >
+            <ExternalLink className="w-3 h-3" />
+            {t(lang, "admin.files.open")}
+          </a>
+          <a
+            href={downloadUrl}
+            className="inline-flex items-center gap-1 text-xs text-primary underline"
+            data-testid={`link-download-${file.id}`}
+          >
+            <Download className="w-3 h-3" />
+            {t(lang, "admin.files.download")}
+          </a>
+        </div>
       </div>
     );
   }
 
   function renderPdfItem(file: FileRef) {
-    const url = fileUrl(file);
+    const downloadUrl = fileDownloadUrl(file);
     return (
       <div
         key={file.id}
@@ -234,30 +264,28 @@ export default function AdminDetail() {
           <div className="text-xs text-muted-foreground">{formatFileSize(file.size)}</div>
         </div>
         <a
-          href={url}
-          target="_blank"
-          rel="noreferrer"
+          href={downloadUrl}
           className="flex items-center gap-1 text-xs text-primary underline flex-shrink-0"
           data-testid={`link-download-${file.id}`}
         >
           <Download className="w-3 h-3" />
-          Download
+          {t(lang, "admin.files.download")}
         </a>
       </div>
     );
   }
 
-  function renderImageSection(title: string, files: FileRef[], testIdPrefix: string) {
+  function renderImageSection(titleKey: keyof typeof import("../../../shared/i18n").dict.fr, files: FileRef[], testIdPrefix: string) {
     return (
       <div className="space-y-2" data-testid={`section-${testIdPrefix}`}>
         <div className="flex items-center justify-between gap-2">
-          <h3 className="text-sm font-medium text-foreground">{title}</h3>
+          <h3 className="text-sm font-medium text-foreground">{t(lang, titleKey as any)}</h3>
           <span className="text-xs text-muted-foreground" data-testid={`count-${testIdPrefix}`}>
-            {files.length} fichier{files.length !== 1 ? "s" : ""}
+            {t(lang, "admin.files.count", { count: files.length })}
           </span>
         </div>
         {files.length === 0 ? (
-          <p className="text-xs text-muted-foreground italic">Aucun fichier</p>
+          <p className="text-xs text-muted-foreground italic">{t(lang, "admin.files.none")}</p>
         ) : (
           <div className="flex flex-wrap gap-4">
             {files.map(renderImageItem)}
@@ -267,17 +295,17 @@ export default function AdminDetail() {
     );
   }
 
-  function renderPdfSection(title: string, files: FileRef[], testIdPrefix: string) {
+  function renderPdfSection(titleKey: keyof typeof import("../../../shared/i18n").dict.fr, files: FileRef[], testIdPrefix: string) {
     return (
       <div className="space-y-2" data-testid={`section-${testIdPrefix}`}>
         <div className="flex items-center justify-between gap-2">
-          <h3 className="text-sm font-medium text-foreground">{title}</h3>
+          <h3 className="text-sm font-medium text-foreground">{t(lang, titleKey as any)}</h3>
           <span className="text-xs text-muted-foreground" data-testid={`count-${testIdPrefix}`}>
-            {files.length} fichier{files.length !== 1 ? "s" : ""}
+            {t(lang, "admin.files.count", { count: files.length })}
           </span>
         </div>
         {files.length === 0 ? (
-          <p className="text-xs text-muted-foreground italic">Aucun fichier</p>
+          <p className="text-xs text-muted-foreground italic">{t(lang, "admin.files.none")}</p>
         ) : (
           <div className="space-y-2">
             {files.map(renderPdfItem)}
@@ -294,13 +322,13 @@ export default function AdminDetail() {
       <TopBar variant="admin" />
       <div className="flex-1">
         <div className="max-w-2xl mx-auto px-4 py-8">
-          <Link href="/admin" className="text-primary underline mb-4 inline-block" data-testid="link-back">
-            Back to list
+          <Link href={`/admin?lang=${lang}`} className="text-primary underline mb-4 inline-block" data-testid="link-back">
+            {t(lang, "admin.detail.backToList")}
           </Link>
 
           <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
             <h1 className="text-2xl font-bold" data-testid="text-detail-title">
-              Submission Detail
+              {t(lang, "admin.detail.title")}
             </h1>
             {submission && !loading && !unauthorized && !notFound && (
               <button
@@ -309,68 +337,68 @@ export default function AdminDetail() {
                 className="py-2 px-4 bg-secondary text-secondary-foreground rounded-md font-medium disabled:opacity-50"
                 data-testid="button-download-pdf"
               >
-                {downloading ? "Downloading..." : "Download PDF"}
+                {downloading ? t(lang, "admin.detail.downloading") : t(lang, "admin.detail.downloadPdf")}
               </button>
             )}
           </div>
 
-          {loading && <p className="text-muted-foreground" data-testid="text-loading">Loading...</p>}
+          {loading && <p className="text-muted-foreground" data-testid="text-loading">{t(lang, "admin.detail.loading")}</p>}
 
           {unauthorized && (
             <div>
-              <p className="text-destructive mb-2" data-testid="text-unauthorized">Session expired or unauthorized.</p>
-              <Link href="/admin" className="text-primary underline" data-testid="link-login">
-                Go to login
+              <p className="text-destructive mb-2" data-testid="text-unauthorized">{t(lang, "admin.detail.unauthorized")}</p>
+              <Link href={`/admin?lang=${lang}`} className="text-primary underline" data-testid="link-login">
+                {t(lang, "admin.detail.goToLogin")}
               </Link>
             </div>
           )}
 
-          {notFound && <p className="text-destructive" data-testid="text-not-found">Submission not found.</p>}
+          {notFound && <p className="text-destructive" data-testid="text-not-found">{t(lang, "admin.detail.notFound")}</p>}
 
           {error && <p className="text-destructive mb-4" data-testid="text-error">{error}</p>}
 
           {submission && !loading && !unauthorized && !notFound && (
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-2 text-sm">
-                <div className="text-muted-foreground">ID:</div>
+                <div className="text-muted-foreground">{t(lang, "admin.info.id")}:</div>
                 <div data-testid="text-id">{submission.id}</div>
 
-                <div className="text-muted-foreground">Created:</div>
+                <div className="text-muted-foreground">{t(lang, "admin.info.created")}:</div>
                 <div data-testid="text-created">{formatDate(submission.created_at)}</div>
 
-                <div className="text-muted-foreground">Seller:</div>
+                <div className="text-muted-foreground">{t(lang, "admin.info.seller")}:</div>
                 <div data-testid="text-seller">{submission.seller_name}</div>
 
-                <div className="text-muted-foreground">Phone:</div>
+                <div className="text-muted-foreground">{t(lang, "admin.info.phone")}:</div>
                 <div data-testid="text-phone">{submission.phone || "-"}</div>
 
-                <div className="text-muted-foreground">Email:</div>
+                <div className="text-muted-foreground">{t(lang, "admin.info.email")}:</div>
                 <div data-testid="text-email">{submission.email || "-"}</div>
 
-                <div className="text-muted-foreground">Canton:</div>
+                <div className="text-muted-foreground">{t(lang, "admin.info.canton")}:</div>
                 <div data-testid="text-canton">{submission.canton}</div>
 
-                <div className="text-muted-foreground">Vehicle:</div>
+                <div className="text-muted-foreground">{t(lang, "admin.info.vehicle")}:</div>
                 <div data-testid="text-vehicle">{submission.brand} {submission.model}</div>
 
-                <div className="text-muted-foreground">Year:</div>
+                <div className="text-muted-foreground">{t(lang, "admin.info.year")}:</div>
                 <div data-testid="text-year">{submission.year}</div>
 
-                <div className="text-muted-foreground">Mileage:</div>
+                <div className="text-muted-foreground">{t(lang, "admin.info.mileage")}:</div>
                 <div data-testid="text-mileage">{submission.mileage.toLocaleString()} km</div>
 
-                <div className="text-muted-foreground">Fuel:</div>
+                <div className="text-muted-foreground">{t(lang, "admin.info.fuel")}:</div>
                 <div data-testid="text-fuel">{submission.fuel}</div>
 
-                <div className="text-muted-foreground">Gearbox:</div>
+                <div className="text-muted-foreground">{t(lang, "admin.info.gearbox")}:</div>
                 <div data-testid="text-gearbox">{submission.gearbox}</div>
 
-                <div className="text-muted-foreground">Expected Price:</div>
+                <div className="text-muted-foreground">{t(lang, "admin.info.expectedPrice")}:</div>
                 <div data-testid="text-expected-price">
                   {submission.expected_price_chf ? `CHF ${submission.expected_price_chf.toLocaleString()}` : "-"}
                 </div>
 
-                <div className="text-muted-foreground">Customer Notes:</div>
+                <div className="text-muted-foreground">{t(lang, "admin.info.customerNotes")}:</div>
                 <div data-testid="text-notes">{submission.notes || "-"}</div>
               </div>
 
@@ -378,10 +406,10 @@ export default function AdminDetail() {
 
               {groupedFiles && (
                 <div className="space-y-4" data-testid="panel-attached-files">
-                  <h2 className="text-lg font-semibold">Attached Files</h2>
-                  {renderImageSection("Carte grise (photos)", groupedFiles.registration_photo, "registration-photo")}
-                  {renderPdfSection("Carte grise (PDF)", groupedFiles.registration_pdf, "registration-pdf")}
-                  {renderImageSection("Photos du véhicule", groupedFiles.vehicle_photo, "vehicle-photo")}
+                  <h2 className="text-lg font-semibold">{t(lang, "admin.files.title")}</h2>
+                  {renderImageSection("admin.files.registrationPhotos", groupedFiles.registration_photo, "registration-photo")}
+                  {renderPdfSection("admin.files.registrationPdf", groupedFiles.registration_pdf, "registration-pdf")}
+                  {renderImageSection("admin.files.vehiclePhotos", groupedFiles.vehicle_photo, "vehicle-photo")}
                 </div>
               )}
 
@@ -389,7 +417,7 @@ export default function AdminDetail() {
 
               <div className="space-y-3">
                 <div>
-                  <label htmlFor="status" className="block text-sm font-medium mb-1">Status</label>
+                  <label htmlFor="status" className="block text-sm font-medium mb-1">{t(lang, "admin.form.status")}</label>
                   <select
                     id="status"
                     value={status}
@@ -398,14 +426,14 @@ export default function AdminDetail() {
                     data-testid="select-status"
                   >
                     {STATUSES.map((s) => (
-                      <option key={s} value={s}>{s}</option>
+                      <option key={s} value={s}>{translateStatus(s)}</option>
                     ))}
                   </select>
                 </div>
 
                 <div>
                   <label htmlFor="indicativeOffer" className="block text-sm font-medium mb-1">
-                    Indicative Offer (CHF)
+                    {t(lang, "admin.form.indicativeOffer")}
                   </label>
                   <input
                     id="indicativeOffer"
@@ -421,7 +449,7 @@ export default function AdminDetail() {
 
                 <div>
                   <label htmlFor="internalNotes" className="block text-sm font-medium mb-1">
-                    Internal Notes
+                    {t(lang, "admin.form.internalNotes")}
                   </label>
                   <textarea
                     id="internalNotes"
@@ -430,7 +458,6 @@ export default function AdminDetail() {
                     onChange={(e) => setInternalNotes(e.target.value)}
                     className="w-full px-3 py-2 border border-border rounded-md bg-background text-foreground resize-none"
                     data-testid="textarea-internal-notes"
-                    placeholder="Notes for internal use only..."
                   />
                 </div>
 
@@ -440,7 +467,7 @@ export default function AdminDetail() {
                   className="py-2 px-4 bg-primary text-primary-foreground rounded-md font-medium disabled:opacity-50"
                   data-testid="button-save"
                 >
-                  {saving ? "Saving..." : "Save"}
+                  {saving ? t(lang, "admin.detail.saving") : t(lang, "admin.detail.save")}
                 </button>
               </div>
             </div>

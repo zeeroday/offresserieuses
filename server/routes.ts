@@ -253,7 +253,10 @@ export async function registerRoutes(
     const contentType = fileRef.mime || "application/octet-stream";
     res.setHeader("Content-Type", contentType);
 
-    if (contentType === "application/pdf") {
+    // Force download if ?download=1 query parameter is present
+    const forceDownload = req.query.download === "1";
+
+    if (forceDownload || contentType === "application/pdf") {
       res.setHeader("Content-Disposition", `attachment; filename="${fileRef.name}"`);
     } else {
       res.setHeader("Content-Disposition", `inline; filename="${fileRef.name}"`);
