@@ -54,6 +54,10 @@ export default function AdminDetail() {
   const [quickStatus, setQuickStatus] = useState<"idle" | "saving" | "saved">("idle");
 
   useEffect(() => {
+    document.title = t(lang, "admin.title");
+  }, [lang]);
+
+  useEffect(() => {
     async function fetchData() {
       setLoading(true);
       setError("");

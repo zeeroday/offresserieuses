@@ -49,6 +49,10 @@ export default function Admin() {
   }, [lang]);
 
   useEffect(() => {
+    document.title = t(lang, "admin.title");
+  }, [lang]);
+
+  useEffect(() => {
     if (loggedIn) {
       fetchSubmissions();
     }

@@ -123,9 +123,11 @@ export default function TopBar({ variant, lang: initialLang = "fr" }: TopBarProp
           </Link>
           <div className="flex items-center gap-2">
             {renderLangPills()}
-            <span className="text-xs text-muted-foreground font-medium" data-testid="text-topbar-admin-label">
-              {t(lang, "nav.admin")}
-            </span>
+            <Link href={`/admin?lang=${lang}`}>
+              <span className="text-xs text-muted-foreground font-medium cursor-pointer hover:underline" data-testid="text-topbar-admin-label">
+                {t(lang, "nav.pro")}
+              </span>
+            </Link>
           </div>
         </div>
       </header>

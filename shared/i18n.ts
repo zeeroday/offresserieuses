@@ -11,7 +11,7 @@ export const dict = {
 
     "nav.home": "Accueil",
     "nav.startEvaluation": "Estimation gratuite",
-    "nav.admin": "Admin",
+    "nav.pro": "Espace Pro",
     "nav.backToSite": "Retour au site",
 
     "home.title": "Vendez votre véhicule en toute simplicité",
@@ -130,7 +130,7 @@ export const dict = {
     "upload.error": "Erreur",
     "upload.retry": "Réessayer l'envoi",
 
-    "admin.title": "Admin — AutoEvalSwiss",
+    "admin.title": "Espace Pro — AutoEvalSwiss",
     "admin.operatorLine": "TED Automobile (Switzerland)",
     "admin.password": "Mot de passe",
     "admin.login": "Connexion",
@@ -217,7 +217,7 @@ export const dict = {
 
     "nav.home": "Home",
     "nav.startEvaluation": "Free Estimate",
-    "nav.admin": "Admin",
+    "nav.pro": "Pro Area",
     "nav.backToSite": "Back to site",
 
     "home.title": "Sell your vehicle with ease",
@@ -336,7 +336,7 @@ export const dict = {
     "upload.error": "Error",
     "upload.retry": "Retry upload",
 
-    "admin.title": "Admin — AutoEvalSwiss",
+    "admin.title": "Pro Area — AutoEvalSwiss",
     "admin.operatorLine": "TED Automobile (Switzerland)",
     "admin.password": "Password",
     "admin.login": "Login",
@@ -423,7 +423,7 @@ export const dict = {
 
     "nav.home": "Startseite",
     "nav.startEvaluation": "Kostenlose Schätzung",
-    "nav.admin": "Admin",
+    "nav.pro": "Pro-Bereich",
     "nav.backToSite": "Zurück zur Seite",
 
     "home.title": "Verkaufen Sie Ihr Fahrzeug einfach",
@@ -542,7 +542,7 @@ export const dict = {
     "upload.error": "Fehler",
     "upload.retry": "Upload wiederholen",
 
-    "admin.title": "Admin — AutoEvalSwiss",
+    "admin.title": "Pro-Bereich — AutoEvalSwiss",
     "admin.operatorLine": "TED Automobile (Switzerland)",
     "admin.password": "Passwort",
     "admin.login": "Anmelden",
@@ -629,7 +629,7 @@ export const dict = {
 
     "nav.home": "Home",
     "nav.startEvaluation": "Stima gratuita",
-    "nav.admin": "Admin",
+    "nav.pro": "Area Pro",
     "nav.backToSite": "Torna al sito",
 
     "home.title": "Vendi il tuo veicolo con facilità",
@@ -748,7 +748,7 @@ export const dict = {
     "upload.error": "Errore",
     "upload.retry": "Riprova caricamento",
 
-    "admin.title": "Admin — AutoEvalSwiss",
+    "admin.title": "Area Pro — AutoEvalSwiss",
     "admin.operatorLine": "TED Automobile (Switzerland)",
     "admin.password": "Password",
     "admin.login": "Accedi",
