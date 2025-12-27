@@ -85,7 +85,8 @@ export default function AdminDetail() {
     const brand = submission.brand || "";
     const model = submission.model || "";
     const idStr = submission.id?.toString() || "";
-    const offer = indicativeOffer ? Number(indicativeOffer).toLocaleString() : "";
+    const offerNum = indicativeOffer ? Number(indicativeOffer) : null;
+    const offer = offerNum != null ? offerNum.toLocaleString("de-CH") : "—";
     let key: string;
     if (s === "offered") key = "admin.msg.offered";
     else if (s === "rejected") key = "admin.msg.notSelected";

@@ -14,7 +14,7 @@ import type { Fuel, Gearbox, Status, FileRef, FileKind, UrgencyToSell } from "..
 const VALID_FUELS: Fuel[] = ["essence", "diesel", "hybride", "électrique", "autre"];
 const VALID_GEARBOXES: Gearbox[] = ["manuelle", "automatique"];
 const VALID_URGENCIES: UrgencyToSell[] = ["asap_7d", "weeks_2_4", "no_rush", "just_checking"];
-const VALID_STATUSES: Status[] = ["new", "reviewing", "offered", "rejected"];
+const VALID_STATUSES: Status[] = ["new", "reviewing", "offered", "rejected", "trade_in"];
 const VALID_KINDS: FileKind[] = ["registration_photo", "registration_pdf", "vehicle_photo"];
 
 const MAX_FILE_SIZE = 8 * 1024 * 1024;

@@ -1,0 +1,58 @@
+[COST MODE: ULTRA-LOW + DO-NOT-BREAK]
+Minimize tokens/compute. Preserve working prototype.
+
+HARD RULES:
+1) Touch ONLY listed files.
+2) No new dependencies.
+3) Keep all existing endpoints and payload shapes; only extend allowed values safely.
+4) Output ONLY full contents of changed files + REPORT (max 14 lines).
+
+GOAL:
+A) In offer message template, inject the indicative offer amount dynamically: "une offre de CHF {amount}".
+B) Add static contact email "ted@automobile.ch" into the offer message text.
+C) Fix trade_in decision failing by ensuring backend accepts status "trade_in" for admin updates.
+
+FILES (only):
+- client/src/pages/adminDetail.tsx
+- shared/i18n.ts
+- server/routes.ts
+
+TASKS:
+1) shared/i18n.ts:
+   - Update the OFFER template text (admin.msg.offered) in FR/EN/DE/IT to include placeholders:
+     - {amount} for the CHF number (already formatted string)
+     - Include "Contact: ted@automobile.ch" (or localized equivalent) near the end.
+   Keep wording short and professional.
+
+   Example FR snippet (do not copy verbatim if your structure differs):
+   "... nous vous proposons une offre de CHF {amount}."
+   "Contact: ted@automobile.ch"
+
+2) client/src/pages/adminDetail.tsx:
+   - Ensure buildMessageTemplate(forStatus, submission, lang) formats amount from submission.indicative_offer_chf:
+     - If number exists: format with apostrophe thousands in CH style if possible OR use toLocaleString(lang) safely.
+       Example output: "15 000" or "15'000" is fine.
+     - If missing/null: use "—" (dash) so the template becomes "CHF —" (no crash).
+   - Pass {amount} to t() when using admin.msg.offered.
+   - IMPORTANT: do not crash on undefined mileage etc (keep prior fixes).
+
+3) server/routes.ts:
+   - Find the admin update endpoint for submissions (POST /api/admin/submissions/:id).
+   - Locate the validation for allowed status values.
+   - Add "trade_in" to the allowed set (alongside "new", "reviewing", "offered", "rejected", etc. whatever you have).
+   - Ensure it persists status="trade_in" exactly and does not reject it.
+
+ACCEPTANCE TEST:
+- Manual:
+  - In AdminDetail, set Indicative Offer = 15000, click decision "Faire une offre" → message shows: "CHF 15'000" (or locale formatted) and includes ted@automobile.ch.
+  - Click decision "Reprise / offre sur mesure" → should succeed (green OK), persist on refresh, status = trade_in.
+- API:
+  - POST /api/admin/submissions/:id with {"status":"trade_in"} (with admin cookie) → 200 {ok:true}
+
+REPORT:
+REPORT
+- Step: OFFER-AMOUNT+EMAIL+TRADEIN-FIX/1
+- Goal: Dynamic offer amount + static email + trade_in backend acceptance
+- Files changed:
+- Verify:
+- Remaining: None

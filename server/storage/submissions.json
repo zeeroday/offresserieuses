@@ -559,9 +559,9 @@
     "ai_fingerprint": "79824e4eb54611ee",
     "id": "d3e0d809-a8c3-4c80-a10a-f5d7ce988dd3",
     "created_at": "2025-12-27T06:36:06.709Z",
-    "status": "reviewing",
+    "status": "rejected",
     "internal_notes": null,
-    "indicative_offer_chf": null,
+    "indicative_offer_chf": 1000,
     "files": [
       {
         "id": "004d9403-9ad0-4017-9bf1-6ddd7928034d",
