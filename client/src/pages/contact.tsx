@@ -46,6 +46,18 @@ export default function Contact() {
             </a>
           </div>
           <div>
+            <span className="font-medium">{t(lang, "contact.whatsappLabel")}: </span>
+            <a
+              href="https://wa.me/41767539200"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-primary underline"
+              data-testid="link-whatsapp"
+            >
+              {lang === "de" ? "Öffnen" : lang === "it" ? "Apri" : lang === "en" ? "Open" : "Ouvrir"}
+            </a>
+          </div>
+          <div>
             <span className="font-medium">{t(lang, "contact.telegramLabel")}: </span>
             <a
               href={telegramInvite}

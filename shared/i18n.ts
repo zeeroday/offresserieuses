@@ -146,6 +146,7 @@ export const dict = {
     "contact.emailLabel": "Email",
     "contact.phoneLabel": "Téléphone",
     "contact.telegramLabel": "Telegram",
+    "contact.whatsappLabel": "WhatsApp",
     "form.submit": "Envoyer ma demande",
 
     "form.fuel.essence": "Essence",
@@ -389,6 +390,7 @@ export const dict = {
     "contact.emailLabel": "Email",
     "contact.phoneLabel": "Phone",
     "contact.telegramLabel": "Telegram",
+    "contact.whatsappLabel": "WhatsApp",
     "form.submit": "Submit my request",
 
     "form.fuel.essence": "Petrol",
@@ -632,6 +634,7 @@ export const dict = {
     "contact.emailLabel": "E-Mail",
     "contact.phoneLabel": "Telefon",
     "contact.telegramLabel": "Telegram",
+    "contact.whatsappLabel": "WhatsApp",
     "form.submit": "Anfrage absenden",
 
     "form.fuel.essence": "Benzin",
@@ -875,6 +878,7 @@ export const dict = {
     "contact.emailLabel": "Email",
     "contact.phoneLabel": "Telefono",
     "contact.telegramLabel": "Telegram",
+    "contact.whatsappLabel": "WhatsApp",
     "form.submit": "Invia la mia richiesta",
 
     "form.fuel.essence": "Benzina",
