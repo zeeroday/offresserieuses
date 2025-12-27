@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { type Lang, LANGS, t } from "../../../shared/i18n";
@@ -7,20 +8,55 @@ interface TopBarProps {
   lang?: Lang;
 }
 
-export default function TopBar({ variant, lang = "fr" }: TopBarProps) {
-  const [location] = useLocation();
+const FLAG_MAP: Record<Lang, string> = {
+  fr: "FR",
+  en: "EN",
+  de: "DE",
+  it: "IT",
+};
 
-  function handleLangChange(e: React.ChangeEvent<HTMLSelectElement>) {
-    const newLang = e.target.value as Lang;
-    const base = location.split("?")[0];
-    window.location.href = `${base}?lang=${newLang}`;
+export default function TopBar({ variant, lang: initialLang = "fr" }: TopBarProps) {
+  const [location] = useLocation();
+  const [lang, setLang] = useState<Lang>(initialLang);
+
+  function handleLangClick(newLang: Lang) {
+    if (newLang === lang) return;
+    setLang(newLang);
+    const url = new URL(window.location.href);
+    url.searchParams.set("lang", newLang);
+    window.history.replaceState({}, "", url.toString());
+  }
+
+  function renderLangPills() {
+    return (
+      <div className="flex items-center gap-1" data-testid="lang-pills">
+        {LANGS.map((l) => {
+          const isActive = l === lang;
+          return (
+            <button
+              key={l}
+              type="button"
+              onClick={() => handleLangClick(l)}
+              className={`px-2 py-1 text-xs font-medium rounded transition-colors ${
+                isActive
+                  ? "bg-primary text-primary-foreground"
+                  : "bg-muted text-muted-foreground hover:bg-muted/80"
+              }`}
+              data-testid={`button-lang-${l}`}
+            >
+              {FLAG_MAP[l]}
+            </button>
+          );
+        })}
+      </div>
+    );
   }
 
   return (
     <>
       <header className="sticky top-0 z-50 bg-background border-b px-4 py-3">
         <div className="max-w-4xl mx-auto flex items-center justify-between gap-4">
-          <Link href={variant === "public" ? `/?lang=${lang}` : "/"}>
+          <Link href={`/?lang=${lang}`}>
             <span className="font-semibold text-foreground cursor-pointer" data-testid="text-topbar-logo">
               AutoEvalSwiss
             </span>
@@ -28,18 +64,7 @@ export default function TopBar({ variant, lang = "fr" }: TopBarProps) {
 
           {variant === "public" && (
             <div className="flex items-center gap-3 flex-wrap">
-              <select
-                value={lang}
-                onChange={handleLangChange}
-                className="text-sm px-2 py-1 rounded border border-border bg-background text-foreground"
-                data-testid="select-topbar-lang"
-              >
-                {LANGS.map((l) => (
-                  <option key={l} value={l}>
-                    {l.toUpperCase()}
-                  </option>
-                ))}
-              </select>
+              {renderLangPills()}
               <Link href={`/sell?lang=${lang}`}>
                 <Button size="sm" data-testid="button-topbar-estimate">
                   {t(lang, "nav.startEvaluation")}
@@ -50,14 +75,15 @@ export default function TopBar({ variant, lang = "fr" }: TopBarProps) {
 
           {variant === "admin" && (
             <div className="flex items-center gap-3 flex-wrap">
-              <Link href="/">
+              <span className="text-xs text-muted-foreground font-medium" data-testid="text-topbar-admin-label">
+                {t(lang, "nav.admin")}
+              </span>
+              {renderLangPills()}
+              <Link href={`/?lang=${lang}`}>
                 <Button variant="ghost" size="sm" data-testid="button-topbar-home">
-                  {t("en", "nav.backToSite")}
+                  {t(lang, "nav.backToSite")}
                 </Button>
               </Link>
-              <span className="text-xs text-muted-foreground font-medium" data-testid="text-topbar-admin-label">
-                Admin
-              </span>
             </div>
           )}
         </div>
