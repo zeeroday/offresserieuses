@@ -1,7 +1,9 @@
 import { useSearch } from "wouter";
 import TopBar from "@/components/TopBar";
+import { Badge } from "@/components/ui/badge";
 import { type Lang, defaultLang, LANGS, t } from "../../../shared/i18n";
 import { Check } from "lucide-react";
+import logoImg from "@/assets/logo_ted_2.png";
 
 export default function About() {
   const search = useSearch();
@@ -9,12 +11,50 @@ export default function About() {
   const langParam = params.get("lang");
   const lang: Lang = LANGS.includes(langParam as Lang) ? (langParam as Lang) : defaultLang;
 
+  const trustBadges: Record<Lang, string[]> = {
+    fr: ["Suisse", "Sécurisé", "Sans engagement"],
+    en: ["Swiss operated", "Secure", "No obligation"],
+    de: ["Schweizer Betrieb", "Sicher", "Unverbindlich"],
+    it: ["Svizzero", "Sicuro", "Senza impegno"],
+  };
+
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <TopBar variant="public" lang={lang} />
 
-      <main className="flex-1 px-4 py-8">
+      <main className="flex-1 px-4 py-6">
         <div className="max-w-md mx-auto space-y-6">
+          {/* Brand header */}
+          <div className="text-center space-y-3">
+            <img
+              src={logoImg}
+              alt="TED Automobile"
+              className="h-12 md:h-14 mx-auto"
+              width={220}
+              height={56}
+              decoding="async"
+              loading="eager"
+              data-testid="img-about-logo"
+            />
+            <p className="text-xs text-muted-foreground" data-testid="text-about-slogan">
+              {t(lang, "home.slogan")}
+            </p>
+            <div className="flex items-center justify-center gap-2 flex-wrap" data-testid="about-trust-badges">
+              <Badge variant="secondary" className="text-xs gap-1">
+                <span>🇨🇭</span>
+                {trustBadges[lang][0]}
+              </Badge>
+              <Badge variant="secondary" className="text-xs gap-1">
+                <span>🔒</span>
+                {trustBadges[lang][1]}
+              </Badge>
+              <Badge variant="secondary" className="text-xs gap-1">
+                <span>📝</span>
+                {trustBadges[lang][2]}
+              </Badge>
+            </div>
+          </div>
+
           {/* Title */}
           <h1 className="text-2xl font-bold text-foreground" data-testid="text-about-title">
             {t(lang, "about.title")}
