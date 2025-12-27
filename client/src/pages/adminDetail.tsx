@@ -51,6 +51,7 @@ export default function AdminDetail() {
   const [status, setStatus] = useState<Status>("new");
   const [internalNotes, setInternalNotes] = useState("");
   const [indicativeOffer, setIndicativeOffer] = useState("");
+  const [quickStatus, setQuickStatus] = useState<"idle" | "saving" | "saved">("idle");
 
   useEffect(() => {
     async function fetchData() {
@@ -406,6 +407,100 @@ ${t(lang, "admin.message.dossier")} ${pdfUrl}`;
 
           {submission && !loading && !unauthorized && !notFound && (
             <div className="space-y-4">
+              <div className="flex flex-wrap items-center gap-2 p-3 bg-muted rounded-md mb-2">
+                <span className="text-sm font-medium text-foreground mr-2">{t(lang, "admin.quick.title")}:</span>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={quickStatus === "saving"}
+                  data-testid="button-quick-reviewing"
+                  onClick={async () => {
+                    setQuickStatus("saving");
+                    try {
+                      const res = await fetch(`/api/admin/submissions/${id}`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        credentials: "include",
+                        body: JSON.stringify({ status: "reviewing" }),
+                      });
+                      if (res.ok) {
+                        const updated = await res.json();
+                        setSubmission(updated);
+                        setQuickStatus("saved");
+                        setTimeout(() => setQuickStatus("idle"), 1500);
+                      } else {
+                        setQuickStatus("idle");
+                      }
+                    } catch {
+                      setQuickStatus("idle");
+                    }
+                  }}
+                >
+                  {t(lang, "admin.quick.reviewing")}
+                </Button>
+                <Button
+                  size="sm"
+                  variant="default"
+                  disabled={quickStatus === "saving"}
+                  data-testid="button-quick-offer"
+                  onClick={async () => {
+                    setQuickStatus("saving");
+                    try {
+                      const offerVal = indicativeOffer ? Number(indicativeOffer) : null;
+                      const res = await fetch(`/api/admin/submissions/${id}`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        credentials: "include",
+                        body: JSON.stringify({ status: "offered", indicative_offer_chf: offerVal }),
+                      });
+                      if (res.ok) {
+                        const updated = await res.json();
+                        setSubmission(updated);
+                        setQuickStatus("saved");
+                        setTimeout(() => setQuickStatus("idle"), 1500);
+                      } else {
+                        setQuickStatus("idle");
+                      }
+                    } catch {
+                      setQuickStatus("idle");
+                    }
+                  }}
+                >
+                  {t(lang, "admin.quick.offer")}
+                </Button>
+                <Button
+                  size="sm"
+                  variant="destructive"
+                  disabled={quickStatus === "saving"}
+                  data-testid="button-quick-reject"
+                  onClick={async () => {
+                    setQuickStatus("saving");
+                    try {
+                      const res = await fetch(`/api/admin/submissions/${id}`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        credentials: "include",
+                        body: JSON.stringify({ status: "rejected" }),
+                      });
+                      if (res.ok) {
+                        const updated = await res.json();
+                        setSubmission(updated);
+                        setQuickStatus("saved");
+                        setTimeout(() => setQuickStatus("idle"), 1500);
+                      } else {
+                        setQuickStatus("idle");
+                      }
+                    } catch {
+                      setQuickStatus("idle");
+                    }
+                  }}
+                >
+                  {t(lang, "admin.quick.reject")}
+                </Button>
+                {quickStatus === "saving" && <span className="text-xs text-muted-foreground">{t(lang, "admin.quick.saving")}</span>}
+                {quickStatus === "saved" && <span className="text-xs text-green-600 dark:text-green-400">{t(lang, "admin.quick.saved")}</span>}
+              </div>
+
               <div className="grid grid-cols-2 gap-2 text-sm">
                 <div className="text-muted-foreground">{t(lang, "admin.info.id")}:</div>
                 <div data-testid="text-id">{submission.id}</div>
