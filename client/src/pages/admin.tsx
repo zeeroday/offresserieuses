@@ -24,6 +24,7 @@ export default function Admin() {
   const [submissions, setSubmissions] = useState<Submission[]>([]);
   const [listLoading, setListLoading] = useState(false);
   const [filterExpert, setFilterExpert] = useState(false);
+  const [loadingSession, setLoadingSession] = useState(true);
 
   const fetchSubmissions = useCallback(async () => {
     setListLoading(true);
@@ -53,10 +54,28 @@ export default function Admin() {
   }, [lang]);
 
   useEffect(() => {
-    if (loggedIn) {
+    async function checkSession() {
+      try {
+        const res = await fetch("/api/admin/submissions", {
+          credentials: "include",
+        });
+        if (res.ok) {
+          const data = await res.json();
+          setSubmissions(data);
+          setLoggedIn(true);
+        }
+      } catch {
+      }
+      setLoadingSession(false);
+    }
+    checkSession();
+  }, []);
+
+  useEffect(() => {
+    if (loggedIn && !loadingSession) {
       fetchSubmissions();
     }
-  }, [loggedIn, fetchSubmissions]);
+  }, [loggedIn, fetchSubmissions, loadingSession]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -91,7 +110,6 @@ export default function Admin() {
         credentials: "include",
       });
     } catch {
-      // ignore
     }
     setLoggedIn(false);
     setSubmissions([]);
@@ -109,6 +127,17 @@ export default function Admin() {
   function translateStatus(status: Status): string {
     const key = `status.${status}` as const;
     return t(lang, key as any);
+  }
+
+  if (loadingSession) {
+    return (
+      <div className="min-h-screen bg-background text-foreground flex flex-col">
+        <TopBar variant="admin" />
+        <div className="flex-1 flex items-center justify-center">
+          <p className="text-muted-foreground">Chargement…</p>
+        </div>
+      </div>
+    );
   }
 
   return (
