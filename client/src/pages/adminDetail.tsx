@@ -77,6 +77,16 @@ export default function AdminDetail() {
     return null;
   }
 
+  async function handleLogout() {
+    try {
+      await fetch("/api/admin/logout", {
+        method: "POST",
+        credentials: "include",
+      });
+    } catch {}
+    window.location.href = `/admin?lang=${lang}`;
+  }
+
   function buildMessageTemplate(forStatus?: string): string {
     if (!submission) return "";
     const s = forStatus ?? status;
@@ -450,7 +460,7 @@ ${t(lang, "admin.message.dossier")} ${pdfUrl}`;
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col">
-      <TopBar variant="admin" />
+      <TopBar variant="admin" showLogout={true} onLogout={handleLogout} />
       <div className="flex-1">
         <div className="max-w-2xl mx-auto px-4 py-8">
           <Link href={`/admin/list?lang=${lang}`} className="text-primary underline mb-4 inline-block" data-testid="link-back">

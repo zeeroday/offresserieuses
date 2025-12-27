@@ -111,38 +111,27 @@ export default function TopBar({ variant, lang: initialLang = "fr", onLogout, sh
 
   if (variant === "admin") {
     return (
-      <header className="sticky top-0 z-50 bg-background border-b">
+      <header className="sticky top-0 z-50 bg-background border-b w-full overflow-x-hidden">
         <div className="max-w-4xl mx-auto px-4 py-2 flex items-center justify-between gap-2">
-          <Link href={`/?lang=${lang}`}>
-            <Button variant="ghost" size="sm" data-testid="button-topbar-home">
-              {t(lang, "nav.backToSite")}
-            </Button>
-          </Link>
-          <Link href={`/admin?lang=${lang}`}>
-            <span className="font-semibold text-foreground cursor-pointer" data-testid="text-topbar-logo">
-              AutoEvalSwiss
+          <Link href={`/admin/list?lang=${lang}`}>
+            <span className="font-semibold text-foreground cursor-pointer whitespace-nowrap" data-testid="link-admin-list">
+              {t(lang, "nav.pro")}
             </span>
           </Link>
-          <div className="flex items-center gap-2">
-            {renderLangPills()}
-            {showLogout && (
-              <Link href={`/admin/list?lang=${lang}`}>
-                <span className="text-xs text-muted-foreground font-medium cursor-pointer hover:underline" data-testid="link-admin-list">
-                  {t(lang, "nav.pro")}
-                </span>
-              </Link>
-            )}
-            {showLogout && onLogout && (
-              <button
-                type="button"
-                onClick={onLogout}
-                className="text-xs text-destructive font-medium cursor-pointer hover:underline"
-                data-testid="button-admin-logout"
-              >
-                {t(lang, "admin.logout")}
-              </button>
-            )}
-          </div>
+          {showLogout && onLogout && (
+            <button
+              type="button"
+              onClick={onLogout}
+              className="text-sm font-semibold cursor-pointer underline-offset-4 hover:underline whitespace-nowrap"
+              style={{ color: "#D52B1E" }}
+              data-testid="button-admin-logout"
+            >
+              {t(lang, "admin.logout")}
+            </button>
+          )}
+        </div>
+        <div className="max-w-4xl mx-auto px-4 py-1 flex items-center justify-center gap-1 flex-wrap border-t border-border/40">
+          {renderLangPills()}
         </div>
       </header>
     );

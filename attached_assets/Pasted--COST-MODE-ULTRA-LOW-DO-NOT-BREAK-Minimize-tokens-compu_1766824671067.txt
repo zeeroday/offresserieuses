@@ -1,0 +1,52 @@
+[COST MODE: ULTRA-LOW + DO-NOT-BREAK]
+Minimize tokens/compute. Preserve working prototype.
+
+HARD RULES:
+1) Touch ONLY listed files.
+2) No backend changes. No new dependencies.
+3) Preserve existing auth + fetch logic; only fix header props + header layout.
+4) Output ONLY full contents of changed files + REPORT (max 12 lines).
+
+GOAL:
+Fix: Déconnexion must appear on ALL Espace Pro pages (list + detail) and the admin header must never require horizontal scrolling.
+
+FILES (only):
+- client/src/components/TopBar.tsx
+- client/src/pages/admin.tsx
+- client/src/pages/adminDetail.tsx
+
+TASKS:
+1) client/src/pages/admin.tsx and client/src/pages/adminDetail.tsx:
+   - Ensure TopBar is called with showLogout={true} and onLogout={logoutHandler} in BOTH pages.
+   - Reuse the existing logout handler logic already used in admin.tsx (POST /api/admin/logout + state reset).
+   - In adminDetail.tsx, implement the same logout handler (or import/reuse if already present), but keep it minimal.
+
+2) client/src/components/TopBar.tsx:
+   - Redesign admin-mode header for mobile accessibility:
+     a) Make header "sticky top-0" and prevent horizontal scrolling:
+        - root container must NOT use overflow-x-auto
+        - add: "w-full overflow-x-hidden"
+     b) Use a 2-row layout in admin mode:
+        Row 1 (always visible, no wrap needed):
+          - Left: clickable "Espace Pro" link to /admin/list?lang={lang}
+          - Right: red "Déconnexion" button (Swiss red) ALWAYS visible
+        Row 2:
+          - Language pills (FR/EN/DE/IT) in a compact row that wraps if needed (flex-wrap)
+   - Logout button styling:
+     - text-[#D52B1E] font-semibold underline-offset-4 hover:underline
+     - make it a real <button type="button"> with onClick={onLogout}
+   - Keep public header unchanged.
+
+ACCEPTANCE TEST:
+- Login → open /admin/list → Déconnexion visible top-right without horizontal scroll.
+- Open a submission (/admin/:id) → Déconnexion still visible top-right.
+- Tap Déconnexion on detail page → logs out and shows password screen.
+- No horizontal swipe needed to see any header action.
+
+REPORT:
+REPORT
+- Step: ADMIN-TOPBAR-ACCESSIBLE/1
+- Goal: Logout visible everywhere + admin header mobile-safe (no sideways scroll)
+- Files changed:
+- Verify:
+- Remaining: None
