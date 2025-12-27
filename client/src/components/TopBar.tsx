@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { type Lang, LANGS, t } from "../../../shared/i18n";
+import logoImg from "@/assets/logo_ted_2.png";
 
 interface TopBarProps {
   variant: "public" | "admin";
@@ -61,9 +62,7 @@ export default function TopBar({ variant, lang: initialLang = "fr" }: TopBarProp
             </Button>
           </Link>
           <Link href={`/admin?lang=${lang}`}>
-            <span className="font-semibold text-foreground cursor-pointer" data-testid="text-topbar-logo">
-              AutoEvalSwiss
-            </span>
+            <img src={logoImg} alt="AutoEvalSwiss" className="h-8 cursor-pointer" data-testid="img-topbar-logo" />
           </Link>
           <div className="flex items-center gap-2">
             {renderLangPills()}
@@ -79,7 +78,7 @@ export default function TopBar({ variant, lang: initialLang = "fr" }: TopBarProp
   return (
     <header className="sticky top-0 z-50 bg-background border-b">
       {/* Row A: Menu row */}
-      <div className="max-w-4xl mx-auto px-4 py-2 flex items-center justify-between gap-3">
+      <div className="max-w-4xl mx-auto px-4 py-2 flex items-center justify-between gap-3 border-b border-border/40">
         <Link href={`/?lang=${lang}`}>
           <span className="text-sm text-muted-foreground cursor-pointer hover:text-foreground" data-testid="link-home">
             {t(lang, "nav.home")}
@@ -96,11 +95,9 @@ export default function TopBar({ variant, lang: initialLang = "fr" }: TopBarProp
       </div>
 
       {/* Row B: Brand row */}
-      <div className="text-center py-3 border-t border-border/50">
+      <div className="text-center py-3">
         <Link href={`/?lang=${lang}`}>
-          <span className="text-xl font-bold text-foreground cursor-pointer" data-testid="text-topbar-logo">
-            AutoEvalSwiss
-          </span>
+          <img src={logoImg} alt="AutoEvalSwiss" className="h-8 mx-auto cursor-pointer" data-testid="img-topbar-logo" />
         </Link>
       </div>
 
