@@ -104,6 +104,11 @@ export default function TopBar({ variant, lang: initialLang = "fr" }: TopBarProp
               {t(lang, "nav.about")}
             </span>
           </Link>
+          <Link href={`/admin?lang=${lang}`}>
+            <span className="text-sm text-muted-foreground cursor-pointer hover:text-foreground whitespace-nowrap" data-testid="link-pro">
+              {t(lang, "nav.pro")}
+            </span>
+          </Link>
         </div>
         {/* Right: Pills only */}
         {renderLangPills()}
