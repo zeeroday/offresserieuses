@@ -1,0 +1,67 @@
+[COST MODE: ULTRA-LOW + DO-NOT-BREAK]
+Minimize tokens/compute. Preserve the working prototype.
+
+HARD RULES:
+1) Touch ONLY listed files.
+2) NO backend changes. NO API contract changes. NO changes to upload endpoints.
+3) No new dependencies.
+4) Do NOT remove any existing field, validation, upload chip logic, or success/upload panels.
+5) Keep all existing state variables; only reorganize UI into steps.
+6) Output ONLY full contents of changed files + REPORT (max 10 lines).
+
+GOAL:
+Turn /sell into a 3-step wizard to reduce drop-off while keeping submit + upload flow identical.
+
+FILES (only):
+- client/src/pages/sell.tsx
+- shared/i18n.ts
+
+TASKS:
+1) client/src/pages/sell.tsx:
+   - Add `const [step, setStep] = useState<1|2|3>(1)`
+   - Add a compact step header at top: title + "Step {step}/3" (translated).
+   - Split the existing form UI into 3 sections rendered conditionally:
+     STEP 1 (Uploads):
+       - Carte grise photos (camera + gallery buttons + chips + remove + 2-limit warning)
+       - Carte grise PDF (optional) + chip + remove
+       - Vehicle photos (camera + gallery buttons + chips + remove + counter + 12-limit warning)
+     STEP 2 (Vehicle info):
+       - canton, brand, model, year, mileage, fuel, gearbox, last_inspection_date
+     STEP 3 (Contact + consent + submit):
+       - seller_name, phone, email, expected_price_chf, notes
+       - accept_terms, consent_contact
+       - Submit button uses EXACT existing submit handler and success/upload UI
+   - Add navigation buttons:
+     - Back (Steps 2–3) and Next (Steps 1–2), full width on mobile.
+   - Add lightweight client-side gating on Next ONLY:
+     - Step 1: always allow Next (uploads optional).
+     - Step 2: require the same required vehicle fields already required by backend (do not invent new ones).
+     - Step 3: require seller_name + canton + brand + model + year + mileage + fuel + gearbox + accept_terms + consent_contact (match backend requirements; do not relax or tighten).
+     - If missing: show a small list at top of current step using a translated "Please complete:" label and field labels already present.
+   - IMPORTANT: Do not break the existing submit success screen or upload diagnostics/retry UI. It must appear after submit as it does today.
+
+2) shared/i18n.ts:
+   - Add minimal keys for FR/EN/DE/IT:
+     sell.step.label (e.g., "Étape {step} / {total}")
+     sell.step.next
+     sell.step.back
+     sell.step1.title
+     sell.step2.title
+     sell.step3.title
+     sell.step.validationTitle (e.g., "Veuillez compléter :")
+   - Keep translations short and natural.
+
+ACCEPTANCE TEST:
+- Manual:
+  - /sell?lang=fr shows step header + Step 1 uploads + Next.
+  - Going Next/Back preserves typed values and selected files.
+  - Final Submit behaves exactly as before (success panel + uploads panel and statuses).
+- API: N/A (must not change endpoints)
+
+REPORT:
+REPORT
+- Step: 2/2 (SELL-WIZARD)
+- Goal: 3-step /sell wizard UI without breaking submit/uploads
+- Files changed:
+- Verify: Step nav ok; submit + uploads unchanged
+- Remaining: Admin workflow quick actions (run prompt 3)

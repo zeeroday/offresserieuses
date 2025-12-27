@@ -39,6 +39,14 @@ export const dict = {
     "about.section.promise": "Notre promesse",
     "about.promise.text": "Offre indicative sous 24 heures ouvrées. Pas de frais cachés, pas d'appels interminables.",
 
+    "sell.step.label": "Étape {step} / {total}",
+    "sell.step.next": "Suivant",
+    "sell.step.back": "Retour",
+    "sell.step1.title": "Photos et documents",
+    "sell.step2.title": "Informations véhicule",
+    "sell.step3.title": "Contact et envoi",
+    "sell.step.validationTitle": "Veuillez compléter :",
+
     "sell.title": "Vendez votre véhicule",
     "sell.subtitle": "Recevez une estimation gratuite en quelques minutes",
     "sell.confidentiality": "Vos données restent confidentielles et ne sont utilisées que pour l'évaluation de votre véhicule.",
@@ -197,6 +205,14 @@ export const dict = {
     "about.bullets.3": "Professional process: clear steps, no hassle",
     "about.section.promise": "Our promise",
     "about.promise.text": "Indicative offer within 24 business hours. No hidden fees, no endless calls.",
+
+    "sell.step.label": "Step {step} / {total}",
+    "sell.step.next": "Next",
+    "sell.step.back": "Back",
+    "sell.step1.title": "Photos and documents",
+    "sell.step2.title": "Vehicle information",
+    "sell.step3.title": "Contact and submit",
+    "sell.step.validationTitle": "Please complete:",
 
     "sell.title": "Sell your vehicle",
     "sell.subtitle": "Receive a free estimate in a few minutes",
@@ -357,6 +373,14 @@ export const dict = {
     "about.section.promise": "Unser Versprechen",
     "about.promise.text": "Unverbindliches Angebot innerhalb von 24 Geschäftsstunden. Keine versteckten Gebühren, keine endlosen Anrufe.",
 
+    "sell.step.label": "Schritt {step} / {total}",
+    "sell.step.next": "Weiter",
+    "sell.step.back": "Zurück",
+    "sell.step1.title": "Fotos und Dokumente",
+    "sell.step2.title": "Fahrzeuginformationen",
+    "sell.step3.title": "Kontakt und Absenden",
+    "sell.step.validationTitle": "Bitte ausfüllen:",
+
     "sell.title": "Verkaufen Sie Ihr Fahrzeug",
     "sell.subtitle": "Erhalten Sie in wenigen Minuten eine kostenlose Schätzung",
     "sell.confidentiality": "Ihre Daten bleiben vertraulich und werden nur zur Bewertung Ihres Fahrzeugs verwendet.",
@@ -515,6 +539,14 @@ export const dict = {
     "about.bullets.3": "Processo professionale: passaggi chiari, senza complicazioni",
     "about.section.promise": "La nostra promessa",
     "about.promise.text": "Offerta indicativa entro 24 ore lavorative. Nessun costo nascosto, nessuna chiamata infinita.",
+
+    "sell.step.label": "Passo {step} / {total}",
+    "sell.step.next": "Avanti",
+    "sell.step.back": "Indietro",
+    "sell.step1.title": "Foto e documenti",
+    "sell.step2.title": "Informazioni veicolo",
+    "sell.step3.title": "Contatto e invio",
+    "sell.step.validationTitle": "Da completare:",
 
     "sell.title": "Vendi il tuo veicolo",
     "sell.subtitle": "Ricevi una stima gratuita in pochi minuti",
