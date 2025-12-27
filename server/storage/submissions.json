@@ -407,5 +407,61 @@
         "created_at": "2025-12-27T05:21:39.711Z"
       }
     ]
+  },
+  {
+    "seller_name": "jessy",
+    "phone": "0767539203",
+    "email": "jessy@gmail.com",
+    "canton": "jessy",
+    "brand": "mercedecs",
+    "model": "ml",
+    "year": 2025,
+    "mileage": 10000,
+    "fuel": "essence",
+    "gearbox": "automatique",
+    "expected_price_chf": 100000,
+    "notes": "atest",
+    "last_inspection_date": "2026-01-04",
+    "ai_estimate_min_chf": 31900,
+    "ai_estimate_max_chf": 37500,
+    "valuation_track": "ai_free",
+    "urgency_to_sell": "asap_7d",
+    "ai_fingerprint": "b3dfeac86ada73c7",
+    "id": "42415c26-5fbc-42f5-b36f-5e8ddac9293f",
+    "created_at": "2025-12-27T05:35:22.129Z",
+    "status": "rejected",
+    "internal_notes": null,
+    "indicative_offer_chf": null,
+    "files": [
+      {
+        "id": "92eadb04-5090-4aa8-9535-881ac6ae7926",
+        "kind": "registration_photo",
+        "name": "logo_ted_2.png",
+        "mime": "image/png",
+        "size": 6030536,
+        "path": "/home/runner/workspace/server/storage/uploads/42415c26-5fbc-42f5-b36f-5e8ddac9293f/1766813722525_logo_ted_2.png",
+        "created_at": "2025-12-27T05:35:28.114Z"
+      },
+      {
+        "id": "65d5139e-3e35-4bde-ad31-72cc6537cd01",
+        "kind": "registration_pdf",
+        "name": "carte grise recto verso pdf.pdf",
+        "mime": "application/pdf",
+        "size": 272657,
+        "path": "/home/runner/workspace/server/storage/uploads/42415c26-5fbc-42f5-b36f-5e8ddac9293f/1766813728391_carte_grise_recto_verso_pdf.pdf",
+        "created_at": "2025-12-27T05:35:28.453Z"
+      },
+      {
+        "id": "61978a3c-e14b-4502-abf5-82427c6d74cc",
+        "kind": "vehicle_photo",
+        "name": "carte grise recto.jpeg",
+        "mime": "image/jpeg",
+        "size": 126098,
+        "path": "/home/runner/workspace/server/storage/uploads/42415c26-5fbc-42f5-b36f-5e8ddac9293f/1766813728716_carte_grise_recto.jpeg",
+        "created_at": "2025-12-27T05:35:28.751Z"
+      }
+    ],
+    "expert_requested": true,
+    "expert_requested_at": "2025-12-27T05:35:30.005Z"
   }
 ]
