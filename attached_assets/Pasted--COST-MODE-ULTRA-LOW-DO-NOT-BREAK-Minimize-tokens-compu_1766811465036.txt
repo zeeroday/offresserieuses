@@ -1,0 +1,60 @@
+[COST MODE: ULTRA-LOW + DO-NOT-BREAK]
+Minimize tokens/compute. Preserve working prototype.
+
+HARD RULES:
+1) Touch ONLY listed files.
+2) No backend changes. No new dependencies.
+3) Do NOT change routing logic beyond language UI (must still use ?lang=...).
+4) Keep instant switch behavior (no full page reload).
+5) Output ONLY full contents of changed files + REPORT (max 10 lines).
+
+GOAL:
+Make language selection user-friendly: show FR + EN as primary pills; move DE + IT into a compact “Plus/More/Mehr/Altro” menu.
+
+FILES (only):
+- client/src/components/TopBar.tsx
+- shared/i18n.ts
+
+TASKS:
+1) shared/i18n.ts:
+   - Add keys for FR/EN/DE/IT:
+     nav.langMore:
+       FR: "Plus"
+       EN: "More"
+       DE: "Mehr"
+       IT: "Altro"
+     nav.langMenuLabel:
+       FR: "Langue"
+       EN: "Language"
+       DE: "Sprache"
+       IT: "Lingua"
+
+2) client/src/components/TopBar.tsx:
+   - Keep existing lang detection from URL (?lang=...).
+   - Keep existing instant switch (replaceState + local state) exactly.
+   - Render only FR and EN as visible pills (same active styling as before).
+   - Add a small secondary button labeled t(lang,"nav.langMore") that toggles a tiny popover menu (React state, no libs).
+     - Popover contains two items: DE, IT
+     - Clicking an item:
+       a) closes popover
+       b) triggers existing language switch to "de" or "it"
+   - UX details (minimal):
+     - Button height >= 36px (mobile-friendly)
+     - Popover positioned near button, white background, subtle border, rounded, shadow
+     - Close popover when clicking outside (simple document click handler) OR when selecting item (at minimum)
+   - Do NOT change anything else in the header.
+
+ACCEPTANCE TEST:
+- Manual:
+  - On "/" header shows FR + EN pills.
+  - Clicking "Plus/More/Mehr/Altro" opens menu with DE + IT.
+  - Switch to DE → header text updates and URL becomes ?lang=de without full refresh.
+  - Menu closes after selection.
+
+REPORT:
+REPORT
+- Step: LANG-UX/1
+- Goal: FR/EN visible + DE/IT under "Plus/More/Mehr/Altro"
+- Files changed:
+- Verify: One-tap FR/EN; DE/IT accessible; instant switch preserved
+- Remaining: None
