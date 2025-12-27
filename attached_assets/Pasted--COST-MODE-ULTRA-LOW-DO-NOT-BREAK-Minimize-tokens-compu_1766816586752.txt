@@ -1,0 +1,58 @@
+[COST MODE: ULTRA-LOW + DO-NOT-BREAK]
+Minimize tokens/compute. Preserve working prototype.
+
+HARD RULES:
+1) Touch ONLY listed files.
+2) No backend changes. No new dependencies.
+3) Do NOT change data model, endpoints, or routing.
+4) Output ONLY full contents of changed files + REPORT (max 12 lines).
+
+GOAL:
+Make AdminDetail workflow wording intuitive + remove duplicate status/actions feedback so the page feels coherent.
+
+FILES (only):
+- shared/i18n.ts
+- client/src/pages/adminDetail.tsx
+
+TASKS:
+1) shared/i18n.ts:
+   Ensure/adjust keys (FR/EN/DE/IT) so labels are intuitive:
+   - admin.decision.processing  => "En traitement" (EN: "Processing", DE: "In Bearbeitung", IT: "In lavorazione")
+   - admin.decision.cashOffer   => "Faire une offre" (EN: "Make offer", DE: "Angebot machen", IT: "Fai un’offerta")
+   - admin.decision.tradeIn     => "Reprise / Offre sur mesure" (EN: "Trade-in / Tailored", DE: "Inzahlungnahme / Individuell", IT: "Permuta / Su misura")
+   - admin.decision.notSelected => "Non retenu" (EN: "Not selected", DE: "Nicht ausgewählt", IT: "Non selezionato")
+   - admin.fields.offerLabel    => "Offre indicative (CHF)"
+   - admin.fields.tradeInLabel  => "Détails reprise"
+   - admin.save                => "Sauvegarder" (and translations)
+   Keep strings short.
+
+2) client/src/pages/adminDetail.tsx:
+   A) Ensure there is ONLY ONE “success” feedback mechanism for decision clicks:
+      - Keep the existing green “OK” OR the “saved” text, but not both if currently duplicated.
+      - Keep “Mise à jour…” while saving; on success show a single compact OK indicator.
+
+   B) Reorder the editable section to match decision logic:
+      Order must be:
+      1) Decision buttons
+      2) Conditional: Offer input (only if status=="offered")
+      3) Conditional: Trade-in textarea (only if status=="trade_in")
+      4) Internal notes (always)
+      5) Save button (still useful for notes/offer edits)
+
+   C) Make the Save button label use t(lang,"admin.save").
+
+ACCEPTANCE TEST:
+- Manual:
+  - Labels read naturally in FR and change when lang changes.
+  - Clicking decision shows only one OK confirmation.
+  - Offer field only appears for “Faire une offre”.
+  - Trade-in field only appears for “Reprise / Offre sur mesure”.
+  - Save persists notes/offer changes as before.
+
+REPORT:
+REPORT
+- Step: R4/5
+- Goal: Coherent admin workflow copy + single feedback
+- Files changed:
+- Verify:
+- Remaining: R5/5 (WhatsApp + Email actions)
