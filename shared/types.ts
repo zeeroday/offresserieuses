@@ -38,5 +38,7 @@ export interface Submission {
   ai_estimate_min_chf?: number | null;
   ai_estimate_max_chf?: number | null;
   valuation_track?: "ai_free" | "expert_24h" | null;
+  expert_requested?: boolean | null;
+  expert_requested_at?: string | null;
   files?: FileRef[];
 }

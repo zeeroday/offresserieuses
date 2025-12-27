@@ -108,6 +108,8 @@ export default function Sell() {
   const [aiEstimateMin, setAiEstimateMin] = useState<number | null>(null);
   const [aiEstimateMax, setAiEstimateMax] = useState<number | null>(null);
   const [expertRequested, setExpertRequested] = useState(false);
+  const [expertError, setExpertError] = useState(false);
+  const [expertLoading, setExpertLoading] = useState(false);
 
   const [carteGrisePhotos, setCarteGrisePhotos] = useState<File[]>([]);
   const [carteGrisePhotoWarning, setCarteGrisePhotoWarning] = useState(false);
@@ -296,6 +298,8 @@ export default function Sell() {
     setAiEstimateMin(null);
     setAiEstimateMax(null);
     setExpertRequested(false);
+    setExpertError(false);
+    setExpertLoading(false);
     setCarteGrisePhotos([]);
     setCarteGrisePhotoWarning(false);
     setCarteGrisePdf(null);
@@ -428,14 +432,37 @@ export default function Sell() {
                   {t(lang, "sell.expert.confirmation")}
                 </p>
               ) : (
-                <Button
-                  onClick={() => setExpertRequested(true)}
-                  variant="default"
-                  className="w-full"
-                  data-testid="button-expert-cta"
-                >
-                  {t(lang, "sell.expert.cta")}
-                </Button>
+                <>
+                  <Button
+                    onClick={async () => {
+                      setExpertLoading(true);
+                      setExpertError(false);
+                      try {
+                        const res = await fetch(`/api/submissions/${successId}/expert`, { method: "POST" });
+                        if (res.ok) {
+                          setExpertRequested(true);
+                        } else {
+                          setExpertError(true);
+                        }
+                      } catch {
+                        setExpertError(true);
+                      } finally {
+                        setExpertLoading(false);
+                      }
+                    }}
+                    disabled={expertLoading}
+                    variant="default"
+                    className="w-full"
+                    data-testid="button-expert-cta"
+                  >
+                    {expertLoading ? "..." : t(lang, "sell.expert.cta")}
+                  </Button>
+                  {expertError && (
+                    <p className="text-sm text-destructive mt-2" data-testid="text-expert-error">
+                      {t(lang, "sell.expert.error")}
+                    </p>
+                  )}
+                </>
               )}
             </div>
 

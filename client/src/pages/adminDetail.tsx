@@ -447,6 +447,13 @@ ${t(lang, "admin.message.dossier")} ${pdfUrl}`;
 
                 <div className="text-muted-foreground">{t(lang, "admin.info.customerNotes")}:</div>
                 <div data-testid="text-notes">{submission.notes || "-"}</div>
+
+                <div className="text-muted-foreground">{t(lang, "admin.expertRequested.label")}:</div>
+                <div data-testid="text-expert-requested">
+                  {submission.expert_requested
+                    ? `${t(lang, "admin.expertRequested.yes")}${submission.expert_requested_at ? ` (${formatDate(submission.expert_requested_at)})` : ""}`
+                    : t(lang, "admin.expertRequested.no")}
+                </div>
               </div>
 
               <hr className="border-border" />

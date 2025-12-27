@@ -1,0 +1,79 @@
+[COST MODE: ULTRA-LOW + DO-NOT-BREAK]
+Minimize tokens/compute. Preserve working prototype.
+
+HARD RULES:
+1) Touch ONLY listed files.
+2) No new dependencies.
+3) Preserve existing routes and response formats.
+4) Keep auth rules: this endpoint is PUBLIC (user-side), but only updates a single field.
+5) Output ONLY full contents of changed files + REPORT (max 12 lines).
+
+GOAL:
+Persist "expert requested" when user clicks Expert 24h CTA; show it in Admin + include in PDF.
+
+FILES (only):
+- shared/types.ts
+- server/routes.ts
+- client/src/pages/sell.tsx
+- client/src/pages/adminDetail.tsx
+- server/pdf.ts
+- shared/i18n.ts
+
+TASKS:
+1) shared/types.ts:
+   - Add optional field to Submission:
+     expert_requested?: boolean | null
+     expert_requested_at?: string | null
+
+2) server/routes.ts:
+   - Add PUBLIC endpoint:
+     POST /api/submissions/:id/expert
+     Behavior:
+       - If submission not found → 404 {error:"not_found"}
+       - Set expert_requested = true
+       - Set expert_requested_at = new Date().toISOString()
+       - Persist using store update function (same pattern you use elsewhere)
+       - Return { ok: true }
+   - Do not require admin cookie for this endpoint.
+   - Do not modify admin routes except if needed to include these fields (they will naturally be included).
+
+3) client/src/pages/sell.tsx:
+   - On "Demander l'offre expert" click:
+     - call POST /api/submissions/{id}/expert
+     - If 200: show confirmation + disable button (existing behavior)
+     - If error: show a small inline error message and keep button enabled
+   - Keep uploads behavior unchanged.
+
+4) client/src/pages/adminDetail.tsx:
+   - Display a small badge/line near Status:
+     - If expert_requested: show "Expert 24h: demandé" + date (localized formatting)
+     - Else show "-" or nothing (minimal)
+
+5) server/pdf.ts:
+   - In the dossier summary section, add line:
+     "Expert 24h requested: Yes/No" (localized to English already used in PDF OR keep simple bilingual "Oui/Non")
+     If expert_requested_at exists, include date.
+
+6) shared/i18n.ts:
+   - Add 4-language label keys used in AdminDetail for:
+     admin.expertRequested.label
+     admin.expertRequested.yes
+     admin.expertRequested.no
+   (Keep short.)
+
+ACCEPTANCE TEST:
+- Manual:
+  - Submit /sell → click Expert 24h → confirmation appears and stays after refresh (admin sees flag).
+- API:
+  - curl -X POST http://localhost:5000/api/submissions/<id>/expert → 200 {ok:true}
+- Admin/PDF:
+  - Open /admin/<id> → expert requested shown.
+  - Download PDF → includes expert requested line.
+
+REPORT:
+REPORT
+- Step: M3/3
+- Goal: Persist expert request + show in Admin + include in PDF
+- Files changed:
+- Verify:
+- Remaining: None

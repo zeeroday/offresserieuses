@@ -364,5 +364,48 @@
         "created_at": "2025-12-26T23:19:23.033Z"
       }
     ]
+  },
+  {
+    "seller_name": "tarek kaddour",
+    "phone": "0767539203",
+    "email": "tarekkaddour@gmail.com",
+    "canton": "geneve",
+    "brand": "bmw",
+    "model": "x3",
+    "year": 2020,
+    "mileage": 100000,
+    "fuel": "essence",
+    "gearbox": "automatique",
+    "expected_price_chf": 100000,
+    "notes": "ouvert pour reprise, je cherche un mercedecs clk 2025",
+    "last_inspection_date": "2025-12-28",
+    "ai_estimate_min_chf": 14300,
+    "ai_estimate_max_chf": 16700,
+    "valuation_track": "ai_free",
+    "id": "bc63c529-d90c-429e-a96b-38752251567f",
+    "created_at": "2025-12-27T05:21:38.496Z",
+    "status": "reviewing",
+    "internal_notes": null,
+    "indicative_offer_chf": null,
+    "files": [
+      {
+        "id": "63bad6b7-5352-4c2c-8bb8-3cc43094b65b",
+        "kind": "registration_photo",
+        "name": "carte grise verso.jpg",
+        "mime": "image/jpeg",
+        "size": 141940,
+        "path": "/home/runner/workspace/server/storage/uploads/bc63c529-d90c-429e-a96b-38752251567f/1766812898772_carte_grise_verso.jpg",
+        "created_at": "2025-12-27T05:21:39.415Z"
+      },
+      {
+        "id": "b25fbeb0-c4c3-4c95-a7d4-1a053e5ca420",
+        "kind": "vehicle_photo",
+        "name": "car pic 2.jpeg",
+        "mime": "image/jpeg",
+        "size": 14875,
+        "path": "/home/runner/workspace/server/storage/uploads/bc63c529-d90c-429e-a96b-38752251567f/1766812899710_car_pic_2.jpeg",
+        "created_at": "2025-12-27T05:21:39.711Z"
+      }
+    ]
   }
 ]

@@ -328,6 +328,19 @@ export async function registerRoutes(
     stream.pipe(res);
   });
 
+  // Public endpoint: request expert offer
+  app.post("/api/submissions/:id/expert", (req, res) => {
+    const submission = getSubmission(req.params.id);
+    if (!submission) {
+      return res.status(404).json({ error: "not_found" });
+    }
+    updateSubmission(req.params.id, {
+      expert_requested: true,
+      expert_requested_at: new Date().toISOString(),
+    } as any);
+    return res.status(200).json({ ok: true });
+  });
+
   // File upload for submissions
   app.post("/api/submissions/:id/upload", (req, res) => {
     const submissionId = req.params.id;

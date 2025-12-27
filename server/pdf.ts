@@ -125,6 +125,7 @@ export function buildSubmissionPdf(submission: Submission): Promise<Buffer> {
     doc.fontSize(11);
     doc.text(`Status: ${normalizeStatus(submission.status)}`);
     doc.text(`Indicative Offer: ${submission.indicative_offer_chf ? "CHF " + submission.indicative_offer_chf.toLocaleString() : "—"}`);
+    doc.text(`Expert 24h requested: ${submission.expert_requested ? "Yes" : "No"}${submission.expert_requested_at ? ` (${formatDate(submission.expert_requested_at)})` : ""}`);
     doc.text("Internal Notes:");
     doc.text(emVal(submission.internal_notes));
     doc.moveDown(1);
