@@ -453,7 +453,7 @@ ${t(lang, "admin.message.dossier")} ${pdfUrl}`;
       <TopBar variant="admin" />
       <div className="flex-1">
         <div className="max-w-2xl mx-auto px-4 py-8">
-          <Link href={`/admin?lang=${lang}`} className="text-primary underline mb-4 inline-block" data-testid="link-back">
+          <Link href={`/admin/list?lang=${lang}`} className="text-primary underline mb-4 inline-block" data-testid="link-back">
             {t(lang, "admin.detail.backToList")}
           </Link>
 
@@ -499,7 +499,7 @@ ${t(lang, "admin.message.dossier")} ${pdfUrl}`;
           {unauthorized && (
             <div>
               <p className="text-destructive mb-2" data-testid="text-unauthorized">{t(lang, "admin.detail.unauthorized")}</p>
-              <Link href={`/admin?lang=${lang}`} className="text-primary underline" data-testid="link-login">
+              <Link href={`/admin/list?lang=${lang}`} className="text-primary underline" data-testid="link-login">
                 {t(lang, "admin.detail.goToLogin")}
               </Link>
             </div>

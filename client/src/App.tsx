@@ -20,8 +20,9 @@ function Router() {
       <Route path="/about" component={About} />
       <Route path="/faq" component={FAQ} />
       <Route path="/contact" component={Contact} />
-      <Route path="/admin/:id" component={AdminDetail} />
       <Route path="/admin" component={Admin} />
+      <Route path="/admin/list" component={Admin} />
+      <Route path="/admin/:id" component={AdminDetail} />
       <Route component={NotFound} />
     </Switch>
   );
