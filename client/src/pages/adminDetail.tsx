@@ -411,99 +411,6 @@ ${t(lang, "admin.message.dossier")} ${pdfUrl}`;
 
           {submission && !loading && !unauthorized && !notFound && (
             <div className="space-y-4">
-              <div className="flex flex-wrap items-center gap-2 p-3 bg-muted rounded-md mb-2">
-                <span className="text-sm font-medium text-foreground mr-2">{t(lang, "admin.quick.title")}:</span>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  disabled={quickStatus === "saving"}
-                  data-testid="button-quick-reviewing"
-                  onClick={async () => {
-                    setQuickStatus("saving");
-                    try {
-                      const res = await fetch(`/api/admin/submissions/${id}`, {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        credentials: "include",
-                        body: JSON.stringify({ status: "reviewing" }),
-                      });
-                      if (res.ok) {
-                        const updated = await res.json();
-                        setSubmission(updated);
-                        setQuickStatus("saved");
-                        setTimeout(() => setQuickStatus("idle"), 1500);
-                      } else {
-                        setQuickStatus("idle");
-                      }
-                    } catch {
-                      setQuickStatus("idle");
-                    }
-                  }}
-                >
-                  {t(lang, "admin.quick.reviewing")}
-                </Button>
-                <Button
-                  size="sm"
-                  variant="default"
-                  disabled={quickStatus === "saving"}
-                  data-testid="button-quick-offer"
-                  onClick={async () => {
-                    setQuickStatus("saving");
-                    try {
-                      const offerVal = indicativeOffer ? Number(indicativeOffer) : null;
-                      const res = await fetch(`/api/admin/submissions/${id}`, {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        credentials: "include",
-                        body: JSON.stringify({ status: "offered", indicative_offer_chf: offerVal }),
-                      });
-                      if (res.ok) {
-                        const updated = await res.json();
-                        setSubmission(updated);
-                        setQuickStatus("saved");
-                        setTimeout(() => setQuickStatus("idle"), 1500);
-                      } else {
-                        setQuickStatus("idle");
-                      }
-                    } catch {
-                      setQuickStatus("idle");
-                    }
-                  }}
-                >
-                  {t(lang, "admin.quick.offer")}
-                </Button>
-                <Button
-                  size="sm"
-                  variant="destructive"
-                  disabled={quickStatus === "saving"}
-                  data-testid="button-quick-reject"
-                  onClick={async () => {
-                    setQuickStatus("saving");
-                    try {
-                      const res = await fetch(`/api/admin/submissions/${id}`, {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        credentials: "include",
-                        body: JSON.stringify({ status: "rejected" }),
-                      });
-                      if (res.ok) {
-                        const updated = await res.json();
-                        setSubmission(updated);
-                        setQuickStatus("saved");
-                        setTimeout(() => setQuickStatus("idle"), 1500);
-                      } else {
-                        setQuickStatus("idle");
-                      }
-                    } catch {
-                      setQuickStatus("idle");
-                    }
-                  }}
-                >
-                  {t(lang, "admin.quick.reject")}
-                </Button>
-                {quickStatus === "saving" && <span className="text-xs text-muted-foreground">{t(lang, "admin.quick.saving")}</span>}
-                {quickStatus === "saved" && <span className="text-xs text-green-600 dark:text-green-400">{t(lang, "admin.quick.saved")}</span>}
-              </div>
 
               <div className="grid grid-cols-2 gap-2 text-sm">
                 <div className="text-muted-foreground">{t(lang, "admin.info.id")}:</div>
@@ -575,64 +482,95 @@ ${t(lang, "admin.message.dossier")} ${pdfUrl}`;
 
               <hr className="border-border" />
 
-              <div className="space-y-3">
+              <div className="space-y-4 p-4 bg-muted rounded-md">
                 <div>
-                  <label htmlFor="status" className="block text-sm font-medium mb-1">{t(lang, "admin.form.status")}</label>
-                  <select
-                    id="status"
-                    value={status}
-                    onChange={(e) => setStatus(e.target.value as Status)}
-                    className="w-full px-3 py-2 border border-border rounded-md bg-background text-foreground"
-                    data-testid="select-status"
-                  >
-                    {STATUSES.map((s) => (
-                      <option key={s} value={s}>{translateStatus(s)}</option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <span className="block text-sm font-medium mb-1">{t(lang, "admin.quickActions")}</span>
-                  <div className="flex flex-wrap gap-2" data-testid="quick-actions">
-                    {QUICK_STATUSES.map((s) => (
-                      <Button
-                        key={s}
-                        type="button"
-                        variant={status === s ? "default" : "outline"}
-                        size="sm"
-                        onClick={() => setStatus(s)}
-                        data-testid={`button-quick-${s}`}
-                      >
-                        {translateStatus(s)}
-                      </Button>
-                    ))}
+                  <h3 className="text-sm font-semibold mb-1">{t(lang, "admin.decision.title")}</h3>
+                  <p className="text-xs text-muted-foreground mb-3">{t(lang, "admin.decision.hint")}</p>
+                  <div className="flex flex-wrap gap-2" data-testid="decision-buttons">
+                    <Button
+                      size="sm"
+                      variant={status === "reviewing" ? "default" : "outline"}
+                      disabled={quickStatus === "saving"}
+                      onClick={() => setStatus("reviewing" as Status)}
+                      data-testid="button-decision-processing"
+                    >
+                      {t(lang, "admin.decision.processing")}
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant={status === "offered" ? "default" : "outline"}
+                      disabled={quickStatus === "saving"}
+                      onClick={() => setStatus("offered" as Status)}
+                      data-testid="button-decision-cash"
+                    >
+                      {t(lang, "admin.decision.cashOffer")}
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant={status === "trade_in" ? "default" : "outline"}
+                      disabled={quickStatus === "saving"}
+                      onClick={() => setStatus("trade_in" as Status)}
+                      data-testid="button-decision-tradein"
+                    >
+                      {t(lang, "admin.decision.tradeIn")}
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant={status === "rejected" ? "destructive" : "outline"}
+                      disabled={quickStatus === "saving"}
+                      onClick={() => setStatus("rejected" as Status)}
+                      data-testid="button-decision-rejected"
+                    >
+                      {t(lang, "admin.decision.notSelected")}
+                    </Button>
+                    {quickStatus === "saving" && <span className="text-xs text-muted-foreground">{t(lang, "admin.decision.saving")}</span>}
+                    {quickStatus === "saved" && <span className="text-xs text-green-600 dark:text-green-400">{t(lang, "admin.decision.saved")}</span>}
                   </div>
                 </div>
 
-                <div>
-                  <label htmlFor="indicativeOffer" className="block text-sm font-medium mb-1">
-                    {t(lang, "admin.form.indicativeOffer")}
-                  </label>
-                  <input
-                    id="indicativeOffer"
-                    type="number"
-                    min="0"
-                    value={indicativeOffer}
-                    onChange={(e) => setIndicativeOffer(e.target.value)}
-                    className="w-full px-3 py-2 border border-border rounded-md bg-background text-foreground"
-                    data-testid="input-indicative-offer"
-                    placeholder="e.g. 15000"
-                  />
-                </div>
+                {status === "offered" && (
+                  <div>
+                    <label htmlFor="indicativeOffer" className="block text-sm font-medium mb-1">
+                      {t(lang, "admin.fields.offerLabel")}
+                    </label>
+                    <input
+                      id="indicativeOffer"
+                      type="number"
+                      min="0"
+                      value={indicativeOffer}
+                      onChange={(e) => setIndicativeOffer(e.target.value)}
+                      className="w-full px-3 py-2 border border-border rounded-md bg-background text-foreground"
+                      data-testid="input-indicative-offer"
+                      placeholder="e.g. 15000"
+                    />
+                  </div>
+                )}
+
+                {status === "trade_in" && (
+                  <div>
+                    <label htmlFor="tradeInDetails" className="block text-sm font-medium mb-1">
+                      {t(lang, "admin.fields.tradeInLabel")}
+                    </label>
+                    <textarea
+                      id="tradeInDetails"
+                      rows={3}
+                      value={internalNotes.startsWith("[TRADE_IN] ") ? internalNotes.slice(11) : ""}
+                      onChange={(e) => setInternalNotes("[TRADE_IN] " + e.target.value)}
+                      className="w-full px-3 py-2 border border-border rounded-md bg-background text-foreground resize-none"
+                      data-testid="textarea-trade-in"
+                      placeholder={t(lang, "admin.fields.tradeInPlaceholder")}
+                    />
+                  </div>
+                )}
 
                 <div>
                   <label htmlFor="internalNotes" className="block text-sm font-medium mb-1">
-                    {t(lang, "admin.form.internalNotes")}
+                    {t(lang, "admin.fields.internalNotesLabel")}
                   </label>
                   <textarea
                     id="internalNotes"
                     rows={3}
-                    value={internalNotes}
+                    value={status === "trade_in" && internalNotes.startsWith("[TRADE_IN] ") ? "" : internalNotes}
                     onChange={(e) => setInternalNotes(e.target.value)}
                     className="w-full px-3 py-2 border border-border rounded-md bg-background text-foreground resize-none"
                     data-testid="textarea-internal-notes"
@@ -645,7 +583,7 @@ ${t(lang, "admin.message.dossier")} ${pdfUrl}`;
                   className="py-2 px-4 bg-primary text-primary-foreground rounded-md font-medium disabled:opacity-50"
                   data-testid="button-save"
                 >
-                  {saving ? t(lang, "admin.detail.saving") : t(lang, "admin.detail.save")}
+                  {saving ? t(lang, "admin.detail.saving") : t(lang, "admin.save")}
                 </button>
               </div>
             </div>

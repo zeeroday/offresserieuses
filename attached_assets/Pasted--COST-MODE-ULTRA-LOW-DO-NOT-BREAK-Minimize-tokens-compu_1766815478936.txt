@@ -1,0 +1,74 @@
+[COST MODE: ULTRA-LOW + DO-NOT-BREAK]
+Minimize tokens/compute. Preserve working prototype.
+
+HARD RULES:
+1) Touch ONLY listed files.
+2) No backend changes. No new dependencies.
+3) Keep existing data fetching + save endpoint unchanged.
+4) DO NOT remove existing fields from storage; only reorganize UI and wording.
+5) Output ONLY full contents of changed files + REPORT (max 12 lines).
+
+GOAL:
+Make AdminDetail coherent: single “Decision” workflow block (status + quick actions) including a 4th option “Reprise / Offre sur mesure”.
+
+FILES (only):
+- client/src/pages/adminDetail.tsx
+- shared/i18n.ts
+
+TASKS:
+1) shared/i18n.ts:
+   Add FR/EN/DE/IT keys (short, business tone):
+   - admin.decision.title
+   - admin.decision.processing
+   - admin.decision.cashOffer
+   - admin.decision.tradeIn
+   - admin.decision.notSelected
+   - admin.decision.hint
+   - admin.fields.offerLabel (Indicative offer)
+   - admin.fields.tradeInLabel (Reprise details)
+   - admin.fields.tradeInPlaceholder
+   - admin.fields.internalNotesLabel
+   - admin.save (rename from “Enregistrer” to “Sauvegarder” + translations)
+   Also add a label for current status display if needed.
+
+2) client/src/pages/adminDetail.tsx:
+   A) Remove duplication:
+      - Keep ONLY ONE workflow block.
+      - Remove either the old “Status” section OR the “Actions rapides” section; replace with a unified block below the read-only vehicle/seller summary.
+
+   B) Unified “Decision” block structure:
+      - Title: t(lang,"admin.decision.title")
+      - Small hint text: t(lang,"admin.decision.hint")
+      - 4 buttons (replace existing quick action buttons):
+         1) “En traitement” => sets status="reviewing"
+         2) “Offre cash” => sets status="offered"
+         3) “Reprise / Offre sur mesure” => sets status="trade_in" (NEW status string)
+         4) “Non retenu” => sets status="rejected"
+      IMPORTANT: This is UI-only; status is stored as a string already. No backend change required as long as backend accepts arbitrary status strings (it currently stores status).
+
+   C) Conditional fields (coherent order):
+      - Always show: Internal notes textarea (existing internal_notes).
+      - Show “Indicative offer (CHF)” input ONLY if status is "offered".
+      - Show a new textarea “Reprise details” ONLY if status is "trade_in".
+        Store its content in internal_notes prefixed safely, e.g.:
+          "[TRADE_IN] <text>"
+        (No new backend fields; cheap.)
+      - Keep existing “Save” button but rename label to t(lang,"admin.save").
+
+   D) Keep existing PDF download + gallery unchanged.
+
+ACCEPTANCE TEST:
+- Manual:
+  - Open a submission → see one coherent Decision block.
+  - Click “Reprise / Offre sur mesure” → trade-in textarea appears.
+  - Click “Offre cash” → indicative offer input appears.
+  - Click “En traitement” or “Non retenu” → offer/trade-in fields hide.
+  - Click “Sauvegarder” → refresh page → chosen status persists; notes persist.
+
+REPORT:
+REPORT
+- Step: R2/5
+- Goal: Coherent admin decision workflow + trade-in option
+- Files changed:
+- Verify:
+- Remaining: R3/5 (optimistic UI)
