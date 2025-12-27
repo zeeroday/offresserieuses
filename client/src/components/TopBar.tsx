@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useLocation } from "wouter";
+import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { type Lang, LANGS, t } from "../../../shared/i18n";
 
@@ -16,7 +16,6 @@ const FLAG_MAP: Record<Lang, string> = {
 };
 
 export default function TopBar({ variant, lang: initialLang = "fr" }: TopBarProps) {
-  const [location] = useLocation();
   const [lang, setLang] = useState<Lang>(initialLang);
 
   function handleLangClick(newLang: Lang) {
@@ -37,7 +36,7 @@ export default function TopBar({ variant, lang: initialLang = "fr" }: TopBarProp
               key={l}
               type="button"
               onClick={() => handleLangClick(l)}
-              className={`px-2 py-1 text-xs font-medium rounded transition-colors ${
+              className={`px-1.5 py-0.5 text-xs font-medium rounded transition-colors ${
                 isActive
                   ? "bg-primary text-primary-foreground"
                   : "bg-muted text-muted-foreground hover:bg-muted/80"
@@ -55,36 +54,49 @@ export default function TopBar({ variant, lang: initialLang = "fr" }: TopBarProp
   return (
     <>
       <header className="sticky top-0 z-50 bg-background border-b px-4 py-3">
-        <div className="max-w-4xl mx-auto flex items-center justify-between gap-4">
-          <Link href={`/?lang=${lang}`}>
-            <span className="font-semibold text-foreground cursor-pointer" data-testid="text-topbar-logo">
-              AutoEvalSwiss
-            </span>
-          </Link>
-
+        <div className="max-w-4xl mx-auto flex items-center justify-between gap-2">
           {variant === "public" && (
-            <div className="flex items-center gap-3 flex-wrap">
-              {renderLangPills()}
-              <Link href={`/sell?lang=${lang}`}>
-                <Button size="sm" data-testid="button-topbar-estimate">
-                  {t(lang, "nav.startEvaluation")}
-                </Button>
+            <>
+              <Link href={`/?lang=${lang}`}>
+                <span className="text-sm text-muted-foreground cursor-pointer hover:text-foreground" data-testid="link-home">
+                  {t(lang, "nav.home")}
+                </span>
               </Link>
-            </div>
+              <Link href={`/?lang=${lang}`}>
+                <span className="font-semibold text-foreground cursor-pointer" data-testid="text-topbar-logo">
+                  AutoEvalSwiss
+                </span>
+              </Link>
+              <div className="flex items-center gap-2 flex-wrap">
+                {renderLangPills()}
+                <Link href={`/sell?lang=${lang}`}>
+                  <Button size="sm" data-testid="button-topbar-estimate">
+                    {t(lang, "nav.startEvaluation")}
+                  </Button>
+                </Link>
+              </div>
+            </>
           )}
 
           {variant === "admin" && (
-            <div className="flex items-center gap-3 flex-wrap">
-              <span className="text-xs text-muted-foreground font-medium" data-testid="text-topbar-admin-label">
-                {t(lang, "nav.admin")}
-              </span>
-              {renderLangPills()}
+            <>
               <Link href={`/?lang=${lang}`}>
                 <Button variant="ghost" size="sm" data-testid="button-topbar-home">
                   {t(lang, "nav.backToSite")}
                 </Button>
               </Link>
-            </div>
+              <Link href={`/admin?lang=${lang}`}>
+                <span className="font-semibold text-foreground cursor-pointer" data-testid="text-topbar-logo">
+                  AutoEvalSwiss
+                </span>
+              </Link>
+              <div className="flex items-center gap-2">
+                {renderLangPills()}
+                <span className="text-xs text-muted-foreground font-medium" data-testid="text-topbar-admin-label">
+                  {t(lang, "nav.admin")}
+                </span>
+              </div>
+            </>
           )}
         </div>
       </header>

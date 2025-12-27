@@ -1,0 +1,49 @@
+[COST MODE: ULTRA-LOW]
+You MUST minimize compute and tokens.
+
+HARD RULES (do not violate):
+1) Read ONLY the files explicitly listed under FILES. Do NOT scan the repo.
+2) Change ONLY what is required to meet the GOAL. No refactors, no beautification, no “nice-to-haves”.
+3) No new dependencies. No new folders unless explicitly requested.
+4) Output ONLY:
+   - Full contents of changed files (and nothing else)
+   - REPORT (max 8 lines)
+5) If the task cannot be done within these constraints, stop and output:
+   - "BLOCKED: <1 sentence reason>" and nothing else.
+6) Keep edits minimal: prefer small, local changes; avoid touching unrelated code.
+7) Do not regenerate large files. Preserve existing structure.
+8) Do not add logging, telemetry, analytics, or deployment steps.
+9) No deploy, no Vercel mention.
+
+GOAL:
+Simplify the TopBar layout and positioning: make it cleaner and more Swiss-minimal; place the brand/logo link centered with an operator line under it, while keeping navigation (Home, Start evaluation, Admin) clear and compact.
+
+FILES (only):
+- client/src/components/TopBar.tsx
+
+TASKS:
+1) Public TopBar layout (minimal):
+   - Single top row: left = Home link, center = brand link "AutoEvalSwiss", right = primary CTA (Start evaluation).
+   - Language pills remain visible but compact; place them on the same row near the right side (before CTA) or as a small second row if needed.
+2) Add a small second row under the bar (public pages only):
+   - Show operator line (translated) centered: t(lang,"admin.operatorLine") or existing operator/trust key if already used.
+3) Admin TopBar layout:
+   - Left = Back to site
+   - Center = brand link
+   - Right = Logout (if present on this bar) OR keep existing minimal admin actions
+   - Language pills remain visible (compact).
+4) Keep all existing behaviors unchanged:
+   - Lang switching via replaceState
+   - Links preserve lang
+
+ACCEPTANCE TEST:
+- Manual: Visit "/?lang=fr" → TopBar shows Home (left), AutoEvalSwiss (center), language pills + CTA (right), and operator line centered below. Visit "/admin?lang=de" → Back to site left, brand center, pills visible, labels translated.
+- API: N/A
+
+REPORT:
+REPORT
+- Step: C/3
+- Goal: Cleaner Swiss-minimal TopBar layout + operator line under brand
+- Files changed: client/src/components/TopBar.tsx
+- Verify: Public and admin layouts render correctly on mobile
+- Remaining: D
