@@ -163,6 +163,16 @@ export default function TopBar({ variant, lang: initialLang = "fr" }: TopBarProp
                 {t(lang, "nav.about")}
               </span>
             </Link>
+            <Link href={`/faq?lang=${lang}`}>
+              <span className="text-sm text-muted-foreground cursor-pointer hover:text-foreground whitespace-nowrap" data-testid="link-faq">
+                {t(lang, "nav.faq")}
+              </span>
+            </Link>
+            <Link href={`/contact?lang=${lang}`}>
+              <span className="text-sm text-muted-foreground cursor-pointer hover:text-foreground whitespace-nowrap" data-testid="link-contact">
+                {t(lang, "nav.contact")}
+              </span>
+            </Link>
             <Link href={`/admin?lang=${lang}`}>
               <span className="text-sm text-muted-foreground cursor-pointer hover:text-foreground whitespace-nowrap" data-testid="link-pro">
                 {t(lang, "nav.pro")}
