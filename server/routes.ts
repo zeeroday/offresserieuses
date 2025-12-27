@@ -1,5 +1,6 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
+import { createHash } from "crypto";
 import { existsSync, mkdirSync, createReadStream } from "fs";
 import { resolve, normalize } from "path";
 import multer from "multer";
@@ -105,6 +106,30 @@ export async function registerRoutes(
       return res.status(400).json({ errors });
     }
 
+    // Create fingerprint for duplicate detection
+    const normalize = (s: string | undefined | null) =>
+      (s || "").trim().toLowerCase().replace(/\s+/g, " ").replace(/[^a-z0-9 ]/g, "");
+    const fpParts = [
+      normalize(body.brand),
+      normalize(body.model),
+      String(year),
+      String(mileage),
+      normalize(body.canton),
+      normalize(body.email),
+      normalize(body.phone),
+    ];
+    const fpString = fpParts.join("|");
+    const ai_fingerprint = createHash("sha256").update(fpString).digest("hex").slice(0, 16);
+
+    // Check for existing AI estimate with same fingerprint
+    const existingSubs = listSubmissions();
+    const duplicate = existingSubs.find(
+      (s) => s.ai_fingerprint === ai_fingerprint && s.ai_estimate_min_chf != null
+    );
+    if (duplicate) {
+      return res.status(429).json({ errors: { global: "AI estimation already used for this vehicle." } });
+    }
+
     try {
       // Compute AI indicative price range
       const currentYear = new Date().getFullYear();
@@ -136,6 +161,7 @@ export async function registerRoutes(
         ai_estimate_max_chf,
         valuation_track,
         urgency_to_sell,
+        ai_fingerprint,
       });
 
       return res.status(200).json({

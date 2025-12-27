@@ -43,5 +43,6 @@ export interface Submission {
   expert_requested?: boolean | null;
   expert_requested_at?: string | null;
   urgency_to_sell?: UrgencyToSell | null;
+  ai_fingerprint?: string | null;
   files?: FileRef[];
 }
