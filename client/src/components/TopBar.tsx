@@ -29,7 +29,7 @@ export default function TopBar({ variant, lang: initialLang = "fr" }: TopBarProp
 
   function renderLangPills() {
     return (
-      <div className="flex items-center gap-1" data-testid="lang-pills">
+      <div className="flex items-center gap-0.5" data-testid="lang-pills">
         {LANGS.map((l) => {
           const isActive = l === lang;
           return (
@@ -37,7 +37,7 @@ export default function TopBar({ variant, lang: initialLang = "fr" }: TopBarProp
               key={l}
               type="button"
               onClick={() => handleLangClick(l)}
-              className={`px-1.5 py-0.5 text-xs font-medium rounded transition-colors ${
+              className={`px-1 py-0.5 text-[10px] font-medium rounded transition-colors ${
                 isActive
                   ? "bg-primary text-primary-foreground"
                   : "bg-muted text-muted-foreground hover:bg-muted/80"
@@ -78,12 +78,19 @@ export default function TopBar({ variant, lang: initialLang = "fr" }: TopBarProp
   return (
     <header className="sticky top-0 z-50 bg-background border-b">
       {/* Row A: Menu row */}
-      <div className="max-w-4xl mx-auto px-4 py-2 flex items-center justify-between gap-3 border-b border-border/40">
-        <Link href={`/?lang=${lang}`}>
-          <span className="text-sm text-muted-foreground cursor-pointer hover:text-foreground" data-testid="link-home">
-            {t(lang, "nav.home")}
-          </span>
-        </Link>
+      <div className="max-w-4xl mx-auto px-4 py-2 flex items-center justify-between gap-2 border-b border-border/40">
+        <div className="flex items-center gap-3">
+          <Link href={`/?lang=${lang}`}>
+            <span className="text-sm text-muted-foreground cursor-pointer hover:text-foreground" data-testid="link-home">
+              {t(lang, "nav.home")}
+            </span>
+          </Link>
+          <Link href={`/sell?lang=${lang}`}>
+            <span className="text-sm text-muted-foreground cursor-pointer hover:text-foreground" data-testid="link-estimate">
+              {t(lang, "nav.startEvaluation")}
+            </span>
+          </Link>
+        </div>
         <div className="flex items-center gap-2 flex-wrap">
           {renderLangPills()}
           <Link href={`/sell?lang=${lang}`}>
