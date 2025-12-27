@@ -6,6 +6,8 @@ import { type Lang, LANGS, t } from "../../../shared/i18n";
 interface TopBarProps {
   variant: "public" | "admin";
   lang?: Lang;
+  onLogout?: () => void;
+  showLogout?: boolean;
 }
 
 const FLAG_MAP: Record<Lang, string> = {
@@ -15,7 +17,7 @@ const FLAG_MAP: Record<Lang, string> = {
   it: "IT",
 };
 
-export default function TopBar({ variant, lang: initialLang = "fr" }: TopBarProps) {
+export default function TopBar({ variant, lang: initialLang = "fr", onLogout, showLogout }: TopBarProps) {
   const [lang, setLang] = useState<Lang>(initialLang);
   const [moreOpen, setMoreOpen] = useState(false);
   const moreRef = useRef<HTMLDivElement>(null);
@@ -123,11 +125,16 @@ export default function TopBar({ variant, lang: initialLang = "fr" }: TopBarProp
           </Link>
           <div className="flex items-center gap-2">
             {renderLangPills()}
-            <Link href={`/admin?lang=${lang}`}>
-              <span className="text-xs text-muted-foreground font-medium cursor-pointer hover:underline" data-testid="text-topbar-admin-label">
-                {t(lang, "nav.pro")}
-              </span>
-            </Link>
+            {showLogout && onLogout && (
+              <button
+                type="button"
+                onClick={onLogout}
+                className="text-xs text-destructive font-medium cursor-pointer hover:underline"
+                data-testid="button-admin-logout"
+              >
+                {t(lang, "admin.logout")}
+              </button>
+            )}
           </div>
         </div>
       </header>

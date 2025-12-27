@@ -132,7 +132,7 @@ export default function Admin() {
   if (loadingSession) {
     return (
       <div className="min-h-screen bg-background text-foreground flex flex-col">
-        <TopBar variant="admin" />
+        <TopBar variant="admin" onLogout={handleLogout} showLogout={loggedIn} />
         <div className="flex-1 flex items-center justify-center">
           <p className="text-muted-foreground">Chargement…</p>
         </div>
@@ -142,7 +142,7 @@ export default function Admin() {
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col">
-      <TopBar variant="admin" />
+      <TopBar variant="admin" onLogout={handleLogout} showLogout={loggedIn} />
       <div className="flex-1">
         <div className="max-w-4xl mx-auto px-4 py-8">
           <h1 className="text-2xl font-bold mb-1" data-testid="text-admin-title">
@@ -168,13 +168,6 @@ export default function Admin() {
                   data-testid="button-admin-refresh"
                 >
                   {listLoading ? "..." : t(lang, "admin.refresh")}
-                </button>
-                <button
-                  onClick={handleLogout}
-                  className="py-2 px-4 bg-destructive text-destructive-foreground rounded-md font-medium"
-                  data-testid="button-admin-logout"
-                >
-                  {t(lang, "admin.logout")}
                 </button>
                 <label className="flex items-center gap-1 text-sm cursor-pointer ml-2">
                   <input
