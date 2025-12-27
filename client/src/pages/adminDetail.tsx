@@ -53,7 +53,7 @@ export default function AdminDetail() {
   const [indicativeOffer, setIndicativeOffer] = useState("");
   const [quickStatus, setQuickStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [contactMsg, setContactMsg] = useState("");
-  const [msgEditedAt, setMsgEditedAt] = useState(0);
+  const [messageDirty, setMessageDirty] = useState(false);
   const [msgCopied, setMsgCopied] = useState(false);
 
   function normalizePhoneToE164(phone: string): string | null {
@@ -100,10 +100,8 @@ export default function AdminDetail() {
   }
 
   function maybeResetMessage(newStatus: string) {
-    const now = Date.now();
-    if (newStatus === "trade_in" || now - msgEditedAt > 10000) {
-      setContactMsg(buildMessageTemplate(newStatus));
-    }
+    setContactMsg(buildMessageTemplate(newStatus));
+    setMessageDirty(false);
   }
 
   async function applyDecision(nextStatus: string) {
@@ -191,6 +189,15 @@ export default function AdminDetail() {
 
     fetchData();
   }, [id, lang]);
+
+  useEffect(() => {
+    if (status === "offered" && !messageDirty && submission) {
+      const newMsg = buildMessageTemplate("offered");
+      if (newMsg !== contactMsg) {
+        setContactMsg(newMsg);
+      }
+    }
+  }, [indicativeOffer, status, messageDirty, lang]);
 
   async function handleSave() {
     setSaving(true);
@@ -663,7 +670,7 @@ ${t(lang, "admin.message.dossier")} ${pdfUrl}`;
                   <textarea
                     rows={5}
                     value={contactMsg || buildMessageTemplate()}
-                    onChange={(e) => { setContactMsg(e.target.value); setMsgEditedAt(Date.now()); }}
+                    onChange={(e) => { setContactMsg(e.target.value); setMessageDirty(true); }}
                     className="w-full px-3 py-2 border border-border rounded-md bg-background text-foreground resize-none text-sm"
                     data-testid="textarea-contact-msg"
                   />
