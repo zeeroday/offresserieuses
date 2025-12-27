@@ -76,12 +76,19 @@ export default function TopBar({ variant, lang: initialLang = "fr" }: TopBarProp
     );
   }
 
+  const estimateLabel: Record<Lang, string> = {
+    fr: "Estimer mon véhicule",
+    en: "Estimate my car",
+    de: "Fahrzeug bewerten",
+    it: "Valuta il mio veicolo",
+  };
+
   return (
     <header className="sticky top-0 z-50 bg-background border-b">
-      {/* Row A: Menu area (2 lines on mobile) */}
-      <div className="max-w-4xl mx-auto px-4 py-2 space-y-2 border-b border-border/40">
-        {/* Line 1: Nav links */}
-        <div className="flex items-center gap-4 overflow-x-auto">
+      {/* Row A: Menu row */}
+      <div className="max-w-4xl mx-auto px-4 py-2 flex items-center justify-between gap-2 border-b border-border/40">
+        {/* Left: Nav links */}
+        <div className="flex items-center gap-4">
           <Link href={`/?lang=${lang}`}>
             <span className="text-sm text-muted-foreground cursor-pointer hover:text-foreground whitespace-nowrap" data-testid="link-home">
               {t(lang, "nav.home")}
@@ -89,19 +96,12 @@ export default function TopBar({ variant, lang: initialLang = "fr" }: TopBarProp
           </Link>
           <Link href={`/sell?lang=${lang}`}>
             <span className="text-sm text-muted-foreground cursor-pointer hover:text-foreground whitespace-nowrap" data-testid="link-estimate">
-              {t(lang, "nav.startEvaluation")}
+              {estimateLabel[lang]}
             </span>
           </Link>
         </div>
-        {/* Line 2: Pills + CTA */}
-        <div className="flex items-center justify-end gap-2 flex-wrap">
-          {renderLangPills()}
-          <Link href={`/sell?lang=${lang}`}>
-            <Button size="sm" className="px-3 py-1 text-xs" data-testid="button-topbar-estimate">
-              {t(lang, "home.cta.primary")}
-            </Button>
-          </Link>
-        </div>
+        {/* Right: Pills only */}
+        {renderLangPills()}
       </div>
 
       {/* Row B: Brand row */}
