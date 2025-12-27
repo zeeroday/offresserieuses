@@ -113,22 +113,29 @@ export default function TopBar({ variant, lang: initialLang = "fr", onLogout, sh
     return (
       <header className="sticky top-0 z-50 bg-background border-b w-full overflow-x-hidden">
         <div className="max-w-4xl mx-auto px-4 py-2 flex items-center justify-between gap-2">
-          <Link href={`/admin/list?lang=${lang}`}>
-            <span className="font-semibold text-foreground cursor-pointer whitespace-nowrap" data-testid="link-admin-list">
-              {t(lang, "nav.pro")}
+          <Link href={`/?lang=${lang}`}>
+            <span className="text-sm text-muted-foreground cursor-pointer hover:underline whitespace-nowrap" data-testid="link-back-to-site">
+              {t(lang, "nav.backToSite")}
             </span>
           </Link>
-          {showLogout && onLogout && (
-            <button
-              type="button"
-              onClick={onLogout}
-              className="text-sm font-semibold cursor-pointer underline-offset-4 hover:underline whitespace-nowrap"
-              style={{ color: "#D52B1E" }}
-              data-testid="button-admin-logout"
-            >
-              {t(lang, "admin.logout")}
-            </button>
-          )}
+          <div className="flex items-center gap-3">
+            <Link href={`/admin/list?lang=${lang}`}>
+              <span className="text-sm font-semibold text-foreground cursor-pointer hover:underline whitespace-nowrap" data-testid="link-admin-list">
+                {t(lang, "nav.pro")}
+              </span>
+            </Link>
+            {showLogout && onLogout && (
+              <button
+                type="button"
+                onClick={onLogout}
+                className="text-sm font-semibold cursor-pointer underline-offset-4 hover:underline whitespace-nowrap"
+                style={{ color: "#D52B1E" }}
+                data-testid="button-admin-logout"
+              >
+                {t(lang, "admin.logout")}
+              </button>
+            )}
+          </div>
         </div>
         <div className="max-w-4xl mx-auto px-4 py-1 flex items-center justify-center gap-1 flex-wrap border-t border-border/40">
           {renderLangPills()}
