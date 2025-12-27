@@ -1,0 +1,52 @@
+[COST MODE: ULTRA-LOW]
+You MUST minimize compute and tokens.
+
+HARD RULES (do not violate):
+1) Read ONLY the files explicitly listed under FILES. Do NOT scan the repo.
+2) Change ONLY what is required to meet the GOAL. No refactors, no beautification, no “nice-to-haves”.
+3) No new dependencies. No new folders unless explicitly requested.
+4) Output ONLY:
+   - Full contents of changed files (and nothing else)
+   - REPORT (max 8 lines)
+5) If the task cannot be done within these constraints, stop and output:
+   - "BLOCKED: <1 sentence reason>" and nothing else.
+6) Keep edits minimal: prefer small, local changes; avoid touching unrelated code.
+7) Do not regenerate large files. Preserve existing structure.
+8) Do not add logging, telemetry, analytics, or deployment steps.
+9) No deploy, no Vercel mention.
+
+GOAL:
+Redesign the TopBar layout to be clean: (1) a thin top menu row with Home + CTA + language pills, (2) logo/brand centered UNDER the menu row, (3) operator line centered at the bottom under the brand.
+
+FILES (only):
+- client/src/components/TopBar.tsx
+
+TASKS:
+1) Split the header into three vertical sections (stacked):
+   A) Top menu row (single line):
+      - Left: Home link (translated)
+      - Right: language pills (FR/EN/DE/IT) then CTA button (translated)
+      - Keep the existing instant language switching logic unchanged.
+   B) Brand row (under menu):
+      - Center: brand link "AutoEvalSwiss" (acts as logo) linking to "/?lang=<lang>"
+      - Do NOT show Home/CTA here (only brand).
+   C) Operator line row (under brand):
+      - Center: translated operator line (TED Automobile)
+2) Improve spacing to avoid the current cramped look:
+   - Add consistent padding (e.g., py-2/py-3) and gap spacing between pills and CTA.
+   - Ensure it looks good on mobile width (no overlap; wrap pills if needed).
+3) Keep behavior unchanged:
+   - Links preserve lang
+   - Admin variant can keep its own layout, but also follow the same structure if it is using this component.
+
+ACCEPTANCE TEST:
+- Manual: Open "/?lang=fr" on mobile → top row shows Accueil left, pills+CTA right; brand is centered on its own row; operator line is centered below; no overlap/clutter.
+- API: N/A
+
+REPORT:
+REPORT
+- Step: NAV-FIX/1
+- Goal: Clean 3-row header (menu / brand / operator)
+- Files changed: client/src/components/TopBar.tsx
+- Verify: Mobile header no longer cramped; pills and CTA aligned
+- Remaining: None

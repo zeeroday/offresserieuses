@@ -51,62 +51,65 @@ export default function TopBar({ variant, lang: initialLang = "fr" }: TopBarProp
     );
   }
 
-  return (
-    <>
-      <header className="sticky top-0 z-50 bg-background border-b px-4 py-3">
-        <div className="max-w-4xl mx-auto flex items-center justify-between gap-2">
-          {variant === "public" && (
-            <>
-              <Link href={`/?lang=${lang}`}>
-                <span className="text-sm text-muted-foreground cursor-pointer hover:text-foreground" data-testid="link-home">
-                  {t(lang, "nav.home")}
-                </span>
-              </Link>
-              <Link href={`/?lang=${lang}`}>
-                <span className="font-semibold text-foreground cursor-pointer" data-testid="text-topbar-logo">
-                  AutoEvalSwiss
-                </span>
-              </Link>
-              <div className="flex items-center gap-2 flex-wrap">
-                {renderLangPills()}
-                <Link href={`/sell?lang=${lang}`}>
-                  <Button size="sm" data-testid="button-topbar-estimate">
-                    {t(lang, "nav.startEvaluation")}
-                  </Button>
-                </Link>
-              </div>
-            </>
-          )}
-
-          {variant === "admin" && (
-            <>
-              <Link href={`/?lang=${lang}`}>
-                <Button variant="ghost" size="sm" data-testid="button-topbar-home">
-                  {t(lang, "nav.backToSite")}
-                </Button>
-              </Link>
-              <Link href={`/admin?lang=${lang}`}>
-                <span className="font-semibold text-foreground cursor-pointer" data-testid="text-topbar-logo">
-                  AutoEvalSwiss
-                </span>
-              </Link>
-              <div className="flex items-center gap-2">
-                {renderLangPills()}
-                <span className="text-xs text-muted-foreground font-medium" data-testid="text-topbar-admin-label">
-                  {t(lang, "nav.admin")}
-                </span>
-              </div>
-            </>
-          )}
+  if (variant === "admin") {
+    return (
+      <header className="sticky top-0 z-50 bg-background border-b">
+        <div className="max-w-4xl mx-auto px-4 py-2 flex items-center justify-between gap-2">
+          <Link href={`/?lang=${lang}`}>
+            <Button variant="ghost" size="sm" data-testid="button-topbar-home">
+              {t(lang, "nav.backToSite")}
+            </Button>
+          </Link>
+          <Link href={`/admin?lang=${lang}`}>
+            <span className="font-semibold text-foreground cursor-pointer" data-testid="text-topbar-logo">
+              AutoEvalSwiss
+            </span>
+          </Link>
+          <div className="flex items-center gap-2">
+            {renderLangPills()}
+            <span className="text-xs text-muted-foreground font-medium" data-testid="text-topbar-admin-label">
+              {t(lang, "nav.admin")}
+            </span>
+          </div>
         </div>
       </header>
-      {variant === "public" && (
-        <div className="bg-muted/50 text-center py-1 border-b border-border">
-          <span className="text-xs text-muted-foreground" data-testid="text-topbar-operator">
-            {t(lang, "home.trustLine")}
+    );
+  }
+
+  return (
+    <header className="sticky top-0 z-50 bg-background border-b">
+      {/* Row A: Menu row */}
+      <div className="max-w-4xl mx-auto px-4 py-2 flex items-center justify-between gap-3">
+        <Link href={`/?lang=${lang}`}>
+          <span className="text-sm text-muted-foreground cursor-pointer hover:text-foreground" data-testid="link-home">
+            {t(lang, "nav.home")}
           </span>
+        </Link>
+        <div className="flex items-center gap-2 flex-wrap">
+          {renderLangPills()}
+          <Link href={`/sell?lang=${lang}`}>
+            <Button size="sm" data-testid="button-topbar-estimate">
+              {t(lang, "nav.startEvaluation")}
+            </Button>
+          </Link>
         </div>
-      )}
-    </>
+      </div>
+
+      {/* Row B: Brand row */}
+      <div className="text-center py-3 border-t border-border/50">
+        <Link href={`/?lang=${lang}`}>
+          <span className="text-xl font-bold text-foreground cursor-pointer" data-testid="text-topbar-logo">
+            AutoEvalSwiss
+          </span>
+        </Link>
+      </div>
+
+      {/* Row C: Operator line */}
+      <div className="bg-muted/50 text-center py-1 border-t border-border">
+        <span className="text-xs text-muted-foreground" data-testid="text-topbar-operator">
+          {t(lang, "home.trustLine")}
+        </span>
+      </div>
+    </header>
   );
 }
