@@ -1,0 +1,75 @@
+[COST MODE: ULTRA-LOW]
+Minimize tokens and computation.
+
+HARD RULES:
+1) Touch ONLY listed files.
+2) No refactors beyond stated goal.
+3) No new dependencies.
+4) Output ONLY full file contents of changed files + REPORT (max 8 lines).
+5) Preserve existing lang handling (?lang=xx) and existing routing patterns.
+
+GOAL:
+Add an About page (FR/EN/DE/IT) using the provided TED Automobile copy and add an "About" link in the public TopBar next to Accueil / Estimer mon véhicule.
+
+FILES (only):
+- client/src/App.tsx
+- client/src/components/TopBar.tsx
+- client/src/pages/about.tsx
+- shared/i18n.ts
+
+TASKS:
+1) shared/i18n.ts:
+   - Add keys (FR/EN/DE/IT):
+     nav.about
+     about.title
+     about.lead
+     about.body.0
+     about.section.mission
+     about.section.why
+     about.section.promise
+     about.bullets.0
+     about.bullets.1
+     about.bullets.2
+     about.bullets.3
+   - Use this content (translate naturally, keep Swiss-professional, no marketing fluff):
+     Title (EN): "More than just an algorithm."
+     Lead (EN): "At TED Automobile, selling your car should be as precise and reliable as a Swiss watch."
+     Body paragraph (EN): "We are a locally operated automotive partner based in Switzerland — not just a valuation tool."
+     Mission heading (EN): "Our mission"
+     Mission paragraph (EN): "Bring transparency and speed. Free valuation, cash buyback, or trade-in value — without pressure."
+     Why heading (EN): "Why TED Automobile"
+     Bullets (EN):
+       - "Local expertise: aligned with Swiss market reality"
+       - "Flexibility: keep it, sell it, or trade it in"
+       - "Security: data handled confidentially"
+       - "Professional process: clear steps, no hassle"
+     Promise heading (EN): "Our promise"
+     Promise paragraph (EN): "Indicative offer within 24 business hours. No hidden fees, no endless calls."
+2) client/src/pages/about.tsx:
+   - Create a simple mobile-first page:
+     - Title, lead, 2 short paragraphs
+     - 3 section headings (mission/why/promise)
+     - Bullet list under "Why"
+     - Use i18n t(lang, key)
+     - Container width consistent with home/sell pages.
+3) client/src/App.tsx:
+   - Add route for "/about" rendering About page (match existing router style).
+4) client/src/components/TopBar.tsx:
+   - In public nav (left), add "About" link after "Estimer mon véhicule".
+   - Links must preserve lang: /about?lang=<lang>
+   - Keep admin header unchanged.
+
+ACCEPTANCE TEST:
+- Manual:
+  - Visit "/about?lang=fr" → page shows French content.
+  - Switch to DE/IT/EN via pills → About content updates.
+  - Header shows: Accueil | Estimer mon véhicule | À propos (translated) on the left.
+- API: N/A
+
+REPORT:
+REPORT
+- Step: 3/3
+- Goal: About page + About link (FR/EN/DE/IT)
+- Files changed:
+- Verify:
+- Remaining: None
