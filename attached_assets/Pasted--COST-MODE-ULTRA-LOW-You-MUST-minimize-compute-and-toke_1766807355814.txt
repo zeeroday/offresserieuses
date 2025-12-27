@@ -1,0 +1,74 @@
+[COST MODE: ULTRA-LOW]
+You MUST minimize compute and tokens.
+
+HARD RULES (do not violate):
+1) Read ONLY the files explicitly listed under FILES. Do NOT scan the repo.
+2) Change ONLY what is required to meet the GOAL. No refactors, no beautification, no “nice-to-haves”.
+3) No new dependencies. No new folders unless explicitly requested.
+4) Output ONLY:
+   - Full contents of changed files (and nothing else)
+   - REPORT (max 8 lines)
+5) If the task cannot be done within these constraints, stop and output:
+   - "BLOCKED: <1 sentence reason>" and nothing else.
+6) Keep edits minimal: prefer small, local changes; avoid touching unrelated code.
+7) Do not regenerate large files. Preserve existing structure.
+8) Do not add logging, telemetry, analytics, or deployment steps.
+9) No deploy, no Vercel mention.
+
+GOAL:
+Update the Home landing page with Swiss-trust copy + slogan and display the TED Automobile logo, using existing lang param (FR/EN/DE/IT) with i18n keys.
+
+FILES (only):
+- client/src/pages/home.tsx
+- shared/i18n.ts
+
+TASKS:
+1) shared/i18n.ts:
+   - Add keys for FR/EN/DE/IT:
+     home.slogan
+     home.hero.headline
+     home.hero.subheadline
+     home.hero.bullets.0
+     home.hero.bullets.1
+     home.hero.bullets.2
+     home.trustLine
+     home.cta.primary
+     nav.about
+   - Use THIS COPY (adapt translations accurately, keep it short and Swiss):
+     Slogan (EN): "Swiss precision. Fair valuation. Secure offer."
+     Headline (EN): "Discover your car’s true value in 24 hours."
+     Subheadline (EN): "One form, three opportunities:"
+     Bullets (EN):
+       - "Free valuation"
+       - "Cash buyback offer"
+       - "Trade-in value (reprise)"
+     Trust line (EN): "🇨🇭 Swiss operated · 🔒 Secure · 📝 No obligation"
+     CTA (EN): "Start free evaluation"
+     About label (EN): "About"
+   - Ensure FR is correct French (no English).
+2) client/src/pages/home.tsx:
+   - Import and render logo from: client/src/assets/logo_ted_2.png
+     (use import logo from "../assets/logo_ted_2.png" or correct relative path for this file)
+   - Layout (mobile-first):
+     A) Keep current TopBar unchanged.
+     B) Near top of content (before headline): center the logo (max height ~56px), with alt text.
+     C) Under logo: display the slogan (smaller, muted).
+     D) Hero block:
+        - Headline (bigger)
+        - Subheadline + 3 bullets
+        - Primary CTA button (full width) linking to /sell?lang=<lang>
+        - Trust line beneath CTA (small)
+   - Keep existing language behavior: read lang from query param the same way the page currently does.
+   - Do not change routing; only change content.
+
+ACCEPTANCE TEST:
+- Manual: Visit "/?lang=fr" → logo + slogan + headline/subheadline/bullets/CTA/trust show in French. Switch to DE/IT/EN using pills → copy updates accordingly.
+- API: N/A
+
+REPORT:
+REPORT
+- Step: 2/3
+- Goal: Home hero copy + logo + slogan (FR/EN/DE/IT)
+- Files changed:
+- Verify:
+- Remaining: Step 3 About page + link in nav

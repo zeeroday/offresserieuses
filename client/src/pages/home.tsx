@@ -2,6 +2,8 @@ import { Link, useSearch } from "wouter";
 import { Button } from "@/components/ui/button";
 import TopBar from "@/components/TopBar";
 import { type Lang, defaultLang, LANGS, t } from "../../../shared/i18n";
+import logoImg from "@/assets/logo_ted_2.png";
+import { Check } from "lucide-react";
 
 export default function Home() {
   const search = useSearch();
@@ -13,25 +15,70 @@ export default function Home() {
     <div className="min-h-screen bg-background flex flex-col">
       <TopBar variant="public" lang={lang} />
 
-      <main className="flex-1 flex items-center justify-center px-4 py-12">
-        <div className="text-center max-w-md mx-auto">
-          <h1 
-            className="text-2xl sm:text-3xl font-bold text-foreground mb-3"
-            data-testid="text-title"
+      <main className="flex-1 flex items-center justify-center px-4 py-8">
+        <div className="text-center max-w-md mx-auto space-y-6">
+          {/* Logo */}
+          <img
+            src={logoImg}
+            alt="AutoEvalSwiss"
+            className="h-14 mx-auto"
+            data-testid="img-home-logo"
+          />
+
+          {/* Slogan */}
+          <p
+            className="text-sm text-muted-foreground"
+            data-testid="text-slogan"
           >
-            {t(lang, "home.title")}
-          </h1>
-          <p 
-            className="text-base text-muted-foreground mb-6"
-            data-testid="text-subtitle"
-          >
-            {t(lang, "home.subtitle")}
+            {t(lang, "home.slogan")}
           </p>
+
+          {/* Hero headline */}
+          <h1
+            className="text-2xl sm:text-3xl font-bold text-foreground"
+            data-testid="text-headline"
+          >
+            {t(lang, "home.hero.headline")}
+          </h1>
+
+          {/* Subheadline + bullets */}
+          <div className="text-left space-y-2">
+            <p
+              className="text-base text-muted-foreground"
+              data-testid="text-subheadline"
+            >
+              {t(lang, "home.hero.subheadline")}
+            </p>
+            <ul className="space-y-1">
+              <li className="flex items-center gap-2 text-foreground" data-testid="text-bullet-0">
+                <Check className="w-4 h-4 text-primary flex-shrink-0" />
+                {t(lang, "home.hero.bullet0")}
+              </li>
+              <li className="flex items-center gap-2 text-foreground" data-testid="text-bullet-1">
+                <Check className="w-4 h-4 text-primary flex-shrink-0" />
+                {t(lang, "home.hero.bullet1")}
+              </li>
+              <li className="flex items-center gap-2 text-foreground" data-testid="text-bullet-2">
+                <Check className="w-4 h-4 text-primary flex-shrink-0" />
+                {t(lang, "home.hero.bullet2")}
+              </li>
+            </ul>
+          </div>
+
+          {/* CTA button */}
           <Link href={`/sell?lang=${lang}`}>
-            <Button size="lg" className="w-full sm:w-auto" data-testid="button-cta-start">
-              {t(lang, "home.cta")}
+            <Button size="lg" className="w-full" data-testid="button-cta-primary">
+              {t(lang, "home.cta.primary")}
             </Button>
           </Link>
+
+          {/* Trust line */}
+          <p
+            className="text-xs text-muted-foreground"
+            data-testid="text-trustline"
+          >
+            {t(lang, "home.trustLine")}
+          </p>
         </div>
       </main>
     </div>
