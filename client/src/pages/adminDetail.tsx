@@ -51,7 +51,46 @@ export default function AdminDetail() {
   const [status, setStatus] = useState<Status>("new");
   const [internalNotes, setInternalNotes] = useState("");
   const [indicativeOffer, setIndicativeOffer] = useState("");
-  const [quickStatus, setQuickStatus] = useState<"idle" | "saving" | "saved">("idle");
+  const [quickStatus, setQuickStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
+
+  async function applyDecision(nextStatus: string) {
+    const prevStatus = status;
+    const prevOffer = indicativeOffer;
+    const prevNotes = internalNotes;
+    setStatus(nextStatus as Status);
+    setQuickStatus("saving");
+    try {
+      const body: { status: string; internal_notes: string | null; indicative_offer_chf: number | null } = {
+        status: nextStatus,
+        internal_notes: internalNotes.trim() || null,
+        indicative_offer_chf: indicativeOffer.trim() ? Number(indicativeOffer) : null,
+      };
+      const res = await fetch(`/api/admin/submissions/${id}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) {
+        setStatus(prevStatus);
+        setIndicativeOffer(prevOffer);
+        setInternalNotes(prevNotes);
+        setQuickStatus("error");
+        setTimeout(() => setQuickStatus("idle"), 3000);
+        return;
+      }
+      const updated = await res.json();
+      setSubmission(updated);
+      setQuickStatus("saved");
+      setTimeout(() => setQuickStatus("idle"), 1500);
+    } catch {
+      setStatus(prevStatus);
+      setIndicativeOffer(prevOffer);
+      setInternalNotes(prevNotes);
+      setQuickStatus("error");
+      setTimeout(() => setQuickStatus("idle"), 3000);
+    }
+  }
 
   useEffect(() => {
     document.title = t(lang, "admin.title");
@@ -491,7 +530,7 @@ ${t(lang, "admin.message.dossier")} ${pdfUrl}`;
                       size="sm"
                       variant={status === "reviewing" ? "default" : "outline"}
                       disabled={quickStatus === "saving"}
-                      onClick={() => setStatus("reviewing" as Status)}
+                      onClick={() => applyDecision("reviewing")}
                       data-testid="button-decision-processing"
                     >
                       {t(lang, "admin.decision.processing")}
@@ -500,7 +539,7 @@ ${t(lang, "admin.message.dossier")} ${pdfUrl}`;
                       size="sm"
                       variant={status === "offered" ? "default" : "outline"}
                       disabled={quickStatus === "saving"}
-                      onClick={() => setStatus("offered" as Status)}
+                      onClick={() => applyDecision("offered")}
                       data-testid="button-decision-cash"
                     >
                       {t(lang, "admin.decision.cashOffer")}
@@ -509,7 +548,7 @@ ${t(lang, "admin.message.dossier")} ${pdfUrl}`;
                       size="sm"
                       variant={status === "trade_in" ? "default" : "outline"}
                       disabled={quickStatus === "saving"}
-                      onClick={() => setStatus("trade_in" as Status)}
+                      onClick={() => applyDecision("trade_in")}
                       data-testid="button-decision-tradein"
                     >
                       {t(lang, "admin.decision.tradeIn")}
@@ -518,13 +557,14 @@ ${t(lang, "admin.message.dossier")} ${pdfUrl}`;
                       size="sm"
                       variant={status === "rejected" ? "destructive" : "outline"}
                       disabled={quickStatus === "saving"}
-                      onClick={() => setStatus("rejected" as Status)}
+                      onClick={() => applyDecision("rejected")}
                       data-testid="button-decision-rejected"
                     >
                       {t(lang, "admin.decision.notSelected")}
                     </Button>
-                    {quickStatus === "saving" && <span className="text-xs text-muted-foreground">{t(lang, "admin.decision.saving")}</span>}
+                    {quickStatus === "saving" && <span className="text-xs text-muted-foreground">{t(lang, "admin.optimistic.saving")}</span>}
                     {quickStatus === "saved" && <span className="text-xs text-green-600 dark:text-green-400">{t(lang, "admin.decision.saved")}</span>}
+                    {quickStatus === "error" && <span className="text-xs text-destructive">{t(lang, "admin.optimistic.failed")}</span>}
                   </div>
                 </div>
 

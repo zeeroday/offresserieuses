@@ -1,0 +1,62 @@
+[COST MODE: ULTRA-LOW + DO-NOT-BREAK]
+Minimize tokens/compute. Preserve working prototype.
+
+HARD RULES:
+1) Touch ONLY listed files.
+2) No backend changes. No new dependencies.
+3) Preserve existing fetch endpoints and payload shapes.
+4) Output ONLY full contents of changed files + REPORT (max 12 lines).
+
+GOAL:
+Make AdminDetail “Decision” buttons update instantly (optimistic UI), with rollback + clear error if API fails.
+
+FILES (only):
+- client/src/pages/adminDetail.tsx
+- shared/i18n.ts
+
+TASKS:
+1) shared/i18n.ts:
+   Add FR/EN/DE/IT keys:
+   - admin.optimistic.saving  (e.g., "Mise à jour…")
+   - admin.optimistic.failed  (e.g., "Échec de mise à jour. Réessayez.")
+   - admin.optimistic.saved   (optional, if you want; keep short)
+   Keep them short.
+
+2) client/src/pages/adminDetail.tsx:
+   A) Identify the handler used by the 4 Decision buttons (processing/offered/trade_in/rejected).
+      If each button has its own onClick, refactor minimally into one helper:
+        applyDecision(nextStatus: string)
+
+   B) Implement optimistic update:
+      - Before calling the API, snapshot current editable fields:
+          prevStatus, prevOffer, prevInternalNotes
+      - Immediately update local UI state:
+          status = nextStatus
+          show a small inline “saving” state near the buttons (text from i18n)
+      - Call existing update endpoint (the one Save uses) to persist status (and any relevant fields).
+        IMPORTANT: include credentials: "include" if fetch is used.
+      - If API succeeds:
+          show existing green “OK” feedback (keep current behavior)
+          clear saving state
+      - If API fails:
+          rollback state to prev*
+          show a compact inline error text using admin.optimistic.failed
+          clear saving state
+
+   C) Do NOT change the Save button behavior (it can remain manual),
+      but ensure Decision buttons do not crash and do not require pressing Save afterward.
+      (Decision click should persist on its own.)
+
+ACCEPTANCE TEST:
+- Manual:
+  - Click each Decision button → status label updates immediately.
+  - Refresh page → status persists (no need to press Save).
+  - Simulate failure: temporarily change API URL to invalid (for 10 seconds) → click decision → UI rolls back + shows error.
+
+REPORT:
+REPORT
+- Step: R3/5
+- Goal: Optimistic decision buttons + rollback
+- Files changed:
+- Verify:
+- Remaining: R4/5 (copy + wording cleanup) then R5/5 (WhatsApp+Email)
