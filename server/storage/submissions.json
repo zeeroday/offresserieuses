@@ -384,9 +384,9 @@
     "valuation_track": "ai_free",
     "id": "bc63c529-d90c-429e-a96b-38752251567f",
     "created_at": "2025-12-27T05:21:38.496Z",
-    "status": "reviewing",
+    "status": "rejected",
     "internal_notes": null,
-    "indicative_offer_chf": null,
+    "indicative_offer_chf": 2323,
     "files": [
       {
         "id": "63bad6b7-5352-4c2c-8bb8-3cc43094b65b",
