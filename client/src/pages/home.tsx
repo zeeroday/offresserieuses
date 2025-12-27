@@ -29,9 +29,7 @@ export default function Home() {
           <img
             src={logoImg}
             alt="AutoEvalSwiss"
-            className="h-12 md:h-14 mx-auto"
-            width={220}
-            height={56}
+            className="h-12 md:h-14 w-auto object-contain mx-auto"
             decoding="async"
             loading="eager"
             data-testid="img-home-logo"

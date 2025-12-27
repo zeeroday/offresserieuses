@@ -1,0 +1,59 @@
+[COST MODE: ULTRA-LOW + DO-NOT-BREAK]
+Minimize tokens/compute. Preserve the working prototype.
+
+HARD RULES:
+1) Touch ONLY listed files.
+2) No backend changes. No new dependencies.
+3) Do NOT change routes, auth, upload, submit, admin, or PDF logic.
+4) Make minimal edits only to fix the two issues.
+5) Output ONLY full contents of changed files + REPORT (max 10 lines).
+
+GOAL:
+1) Fix stretched logo on Home (keep correct aspect ratio).
+2) Restore language selector (FR/EN/DE/IT) visibility in the public TopBar after adding "Espace Pro".
+3) Rename the nav label from "Espace Pro (test)" to "Espace Pro".
+
+FILES (only):
+- client/src/pages/home.tsx
+- client/src/components/TopBar.tsx
+- shared/i18n.ts
+
+TASKS:
+1) client/src/pages/home.tsx:
+   - Find the logo <img>.
+   - Ensure it never stretches:
+     - Remove any hardcoded width/height attributes that cause distortion.
+     - Add/ensure className includes: `w-auto object-contain`
+     - Keep existing height classes (e.g., h-12 md:h-14).
+     - Keep decoding="async" and loading="eager".
+
+2) shared/i18n.ts:
+   - Update nav.pro translations to remove "(test)":
+     FR: "Espace Pro"
+     EN: "Pro Space"
+     DE: "Pro-Bereich"
+     IT: "Area Pro"
+
+3) client/src/components/TopBar.tsx:
+   - In PUBLIC TopBar:
+     - Keep left nav links: Accueil | Estimer mon véhicule | À propos | Espace Pro
+     - Ensure language pills (FR/EN/DE/IT) are rendered and visible (not hidden by CSS or pushed out).
+     - Make sure pills remain right-aligned and compact.
+     - If the pills disappeared due to layout constraints, move pills to a second row on mobile:
+       Row 1: left nav links
+       Row 2: right-aligned language pills
+   - Do NOT change admin TopBar behavior.
+
+ACCEPTANCE TEST:
+- Manual:
+  - On "/?lang=fr" mobile: logo is not stretched; language pills visible; Espace Pro visible.
+  - Click DE pill: URL updates to ?lang=de and labels change language.
+  - Click "Espace Pro": goes to /admin?lang=<current lang> and pills still visible there.
+
+REPORT:
+REPORT
+- Step: MVP-FINALIZE/1
+- Goal: Fix home logo ratio + restore language pills + rename Espace Pro
+- Files changed:
+- Verify: Home logo proportional; pills visible; pro label updated
+- Remaining: None

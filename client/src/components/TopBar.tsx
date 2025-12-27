@@ -86,32 +86,34 @@ export default function TopBar({ variant, lang: initialLang = "fr" }: TopBarProp
   return (
     <header className="sticky top-0 z-50 bg-background border-b">
       {/* Row A: Menu row */}
-      <div className="max-w-4xl mx-auto px-4 py-2 flex items-center justify-between gap-2 border-b border-border/40">
-        {/* Left: Nav links */}
-        <div className="flex items-center gap-4">
-          <Link href={`/?lang=${lang}`}>
-            <span className="text-sm text-muted-foreground cursor-pointer hover:text-foreground whitespace-nowrap" data-testid="link-home">
-              {t(lang, "nav.home")}
-            </span>
-          </Link>
-          <Link href={`/sell?lang=${lang}`}>
-            <span className="text-sm text-muted-foreground cursor-pointer hover:text-foreground whitespace-nowrap" data-testid="link-estimate">
-              {estimateLabel[lang]}
-            </span>
-          </Link>
-          <Link href={`/about?lang=${lang}`}>
-            <span className="text-sm text-muted-foreground cursor-pointer hover:text-foreground whitespace-nowrap" data-testid="link-about">
-              {t(lang, "nav.about")}
-            </span>
-          </Link>
-          <Link href={`/admin?lang=${lang}`}>
-            <span className="text-sm text-muted-foreground cursor-pointer hover:text-foreground whitespace-nowrap" data-testid="link-pro">
-              {t(lang, "nav.pro")}
-            </span>
-          </Link>
+      <div className="max-w-4xl mx-auto px-4 py-2 border-b border-border/40">
+        {/* Row 1: Nav links */}
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-3 flex-wrap">
+            <Link href={`/?lang=${lang}`}>
+              <span className="text-sm text-muted-foreground cursor-pointer hover:text-foreground whitespace-nowrap" data-testid="link-home">
+                {t(lang, "nav.home")}
+              </span>
+            </Link>
+            <Link href={`/sell?lang=${lang}`}>
+              <span className="text-sm text-muted-foreground cursor-pointer hover:text-foreground whitespace-nowrap" data-testid="link-estimate">
+                {estimateLabel[lang]}
+              </span>
+            </Link>
+            <Link href={`/about?lang=${lang}`}>
+              <span className="text-sm text-muted-foreground cursor-pointer hover:text-foreground whitespace-nowrap" data-testid="link-about">
+                {t(lang, "nav.about")}
+              </span>
+            </Link>
+            <Link href={`/admin?lang=${lang}`}>
+              <span className="text-sm text-muted-foreground cursor-pointer hover:text-foreground whitespace-nowrap" data-testid="link-pro">
+                {t(lang, "nav.pro")}
+              </span>
+            </Link>
+          </div>
+          {/* Right: Pills */}
+          {renderLangPills()}
         </div>
-        {/* Right: Pills only */}
-        {renderLangPills()}
       </div>
 
       {/* Row B: Brand row */}
