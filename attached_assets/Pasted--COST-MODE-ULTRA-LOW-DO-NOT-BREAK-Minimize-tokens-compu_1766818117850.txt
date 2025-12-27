@@ -1,0 +1,57 @@
+[COST MODE: ULTRA-LOW + DO-NOT-BREAK]
+Minimize tokens/compute. Preserve working prototype.
+
+HARD RULES:
+1) Touch ONLY listed files.
+2) No backend changes. No new dependencies.
+3) Do NOT change endpoints or payload schemas.
+4) Output ONLY full contents of changed files + REPORT (max 14 lines).
+
+GOAL:
+Fix message-template/status mismatch in AdminDetail AND make “Reprise / Offre sur mesure” message textarea default to empty (no prefill). Ensure trade-in decision does not fail.
+
+FILES (only):
+- client/src/pages/adminDetail.tsx
+- shared/i18n.ts
+
+TASKS:
+1) shared/i18n.ts:
+   - Verify the following keys exist in FR/EN/DE/IT and match their meaning (no swaps):
+     admin.msg.processing   = message for “En traitement / Processing”
+     admin.msg.offered      = message for “Faire une offre / Make offer”
+     admin.msg.notSelected  = message for “Non retenu / Not selected”
+     (admin.msg.tradeIn can remain but will NOT be used as default; keep it anyway.)
+
+   IMPORTANT: Do not rewrite long copy. Just ensure each key matches the correct meaning.
+
+2) client/src/pages/adminDetail.tsx:
+   A) Fix the template selection mapping to be correct:
+      - status "reviewing" (or the page’s “processing” status value) => use admin.msg.processing
+      - status "offered" => use admin.msg.offered
+      - status "rejected" => use admin.msg.notSelected
+      - status "trade_in" => DEFAULT message must be "" (empty string), not a template
+
+      NOTE: Use the same status strings your Decision buttons currently set. Do not invent new ones.
+
+   B) Ensure the “Decision” button for Reprise uses the SAME status value already persisted successfully elsewhere in your app
+      (likely "trade_in"). If it is currently different, align it to the value used by conditional “trade-in field” rendering.
+
+   C) Message reset logic after decision changes:
+      - For offered/reviewing/rejected: set textarea to the correct template (unless user edited in last 10s, keep existing behavior)
+      - For trade_in: always set textarea to "" (empty), even if not edited, because you want the garagiste to write custom.
+
+ACCEPTANCE TEST:
+- On a submission:
+  - Click “En traitement” => textarea becomes the processing message (not non-retenu).
+  - Click “Faire une offre” => textarea becomes the offer message (not processing).
+  - Click “Non retenu” => textarea becomes the not-selected message (not processing).
+  - Click “Reprise / Offre sur mesure” => textarea becomes EMPTY and stays empty by default.
+- Trade-in decision persists on refresh (status remains trade_in and trade-in field is visible).
+
+REPORT:
+REPORT
+- Step: MSG-MAP-TRADEIN/1
+- Goal: Correct templates per status + empty default for trade-in
+- Files changed:
+- Verify:
+- Remaining: None

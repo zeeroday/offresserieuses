@@ -77,30 +77,31 @@ export default function AdminDetail() {
     return null;
   }
 
-  function buildMessageTemplate(): string {
+  function buildMessageTemplate(forStatus?: string): string {
     if (!submission) return "";
+    const s = forStatus ?? status;
+    if (s === "trade_in") return "";
     const name = submission.seller_name || "";
     const brand = submission.brand || "";
     const model = submission.model || "";
-    const id = submission.id?.toString() || "";
+    const idStr = submission.id?.toString() || "";
     const offer = indicativeOffer ? Number(indicativeOffer).toLocaleString() : "";
     let key: string;
-    if (status === "offered") key = "admin.msg.offered";
-    else if (status === "trade_in") key = "admin.msg.tradeIn";
-    else if (status === "rejected") key = "admin.msg.notSelected";
+    if (s === "offered") key = "admin.msg.offered";
+    else if (s === "rejected") key = "admin.msg.notSelected";
     else key = "admin.msg.processing";
     return t(lang, key as any)
       .replace("{name}", name)
       .replace("{brand}", brand)
       .replace("{model}", model)
-      .replace("{id}", id)
+      .replace("{id}", idStr)
       .replace("{offer}", offer);
   }
 
   function maybeResetMessage(newStatus: string) {
     const now = Date.now();
-    if (now - msgEditedAt > 10000) {
-      setTimeout(() => setContactMsg(buildMessageTemplate()), 0);
+    if (newStatus === "trade_in" || now - msgEditedAt > 10000) {
+      setContactMsg(buildMessageTemplate(newStatus));
     }
   }
 
