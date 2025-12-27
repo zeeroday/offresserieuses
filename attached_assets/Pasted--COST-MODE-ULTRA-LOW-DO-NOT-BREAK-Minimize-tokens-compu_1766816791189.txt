@@ -1,0 +1,94 @@
+[COST MODE: ULTRA-LOW + DO-NOT-BREAK]
+Minimize tokens/compute. Preserve working prototype.
+
+HARD RULES:
+1) Touch ONLY listed files.
+2) No backend changes. No new dependencies.
+3) Do NOT change existing admin fetch/update/PDF/gallery logic.
+4) Output ONLY full contents of changed files + REPORT (max 14 lines).
+
+GOAL:
+Add “Contact client” actions on AdminDetail: WhatsApp + Email with auto-generated message templates that change based on current status, using current UI language (FR/EN/DE/IT). WhatsApp link must normalize Swiss phone numbers.
+
+FILES (only):
+- shared/i18n.ts
+- client/src/pages/adminDetail.tsx
+
+TASKS:
+1) shared/i18n.ts:
+   Add FR/EN/DE/IT keys:
+   - admin.contact.title
+   - admin.contact.hint
+   - admin.contact.whatsapp
+   - admin.contact.email
+   - admin.contact.copy
+   - admin.contact.copied
+   - admin.contact.noPhone
+   - admin.contact.noEmail
+   Templates (keep short, professional, Swiss-trust tone):
+   - admin.msg.processing
+   - admin.msg.offered
+   - admin.msg.tradeIn
+   - admin.msg.notSelected
+   Use placeholders if needed: {name}, {brand}, {model}, {id}, {offer}
+
+2) client/src/pages/adminDetail.tsx:
+   A) Implement helper: normalizePhoneToE164(phone: string): string | null
+      Rules:
+      - Trim spaces, remove non-digits except leading +
+      - If starts with "+": keep as is (after cleanup)
+      - Else if starts with "00": convert to "+" + rest
+      - Else if starts with "0": assume Switzerland => "+41" + phone.slice(1)
+      - Else if length >= 9 and no prefix: assume Switzerland => "+41" + phone
+      - Return null if too short (<9 digits after cleanup)
+
+   B) Build message template based on current status:
+      - status "reviewing" or default => admin.msg.processing
+      - status "offered" => admin.msg.offered (include indicative_offer_chf if present)
+      - status "trade_in" => admin.msg.tradeIn
+      - status "rejected" => admin.msg.notSelected
+      Use current lang variable already used in page (FR/EN/DE/IT).
+      Include:
+      - seller name (if missing, omit gracefully)
+      - vehicle (brand+model)
+      - submission id
+      - offer formatted (CHF) when applicable
+
+   C) Add a new “Contact client” panel BELOW the Decision block and ABOVE Internal notes:
+      UI elements:
+      - Title + hint text (from i18n)
+      - Read-only textarea showing the generated message (admin can edit it locally in UI state)
+        (Cheap approach: initialize from template, allow edits; do not persist edits to backend.)
+      - Buttons row:
+        1) WhatsApp button:
+           - If phone missing/invalid: disabled + show admin.contact.noPhone text
+           - Else opens new tab to:
+             https://wa.me/<E164_without_plus>?text=<encodeURIComponent(message)>
+        2) Email button:
+           - If email missing: disabled + show admin.contact.noEmail
+           - Else opens:
+             mailto:<email>?subject=<encoded subject>&body=<encoded message>
+           - Subject example: "AutoEvalSwiss – dossier <id>" (translated optional; keep simple)
+        3) Copy button:
+           - Copies message to clipboard; shows “Copied” feedback text for 1.5s
+
+   D) Auto-change behavior:
+      - When status changes via Decision buttons, reset the message textarea to the new template (unless user has edited it in the last 10s).
+      Cheap implementation acceptable:
+        - Track `lastEditedAt` timestamp; if now-lastEditedAt > 10000ms, overwrite with new template.
+        - Otherwise keep user edits.
+
+ACCEPTANCE TEST:
+- Manual:
+  - Open a submission with Swiss phone like "076 753 92 00" → WhatsApp enabled, opens wa.me/41767539200 with prefilled text.
+  - Switch status to “Faire une offre” with indicative offer → message updates to offer template including CHF.
+  - If email missing → Email button disabled with hint.
+  - Copy button copies message and shows “Copié/Copied” feedback.
+
+REPORT:
+REPORT
+- Step: R5/5
+- Goal: Free contact actions (WhatsApp+Email) with auto templates + Swiss phone normalization
+- Files changed:
+- Verify:
+- Remaining: None

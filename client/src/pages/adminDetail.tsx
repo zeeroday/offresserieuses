@@ -52,6 +52,57 @@ export default function AdminDetail() {
   const [internalNotes, setInternalNotes] = useState("");
   const [indicativeOffer, setIndicativeOffer] = useState("");
   const [quickStatus, setQuickStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
+  const [contactMsg, setContactMsg] = useState("");
+  const [msgEditedAt, setMsgEditedAt] = useState(0);
+  const [msgCopied, setMsgCopied] = useState(false);
+
+  function normalizePhoneToE164(phone: string): string | null {
+    let cleaned = phone.replace(/[\s\-().]/g, "");
+    if (cleaned.startsWith("+")) {
+      const digits = cleaned.slice(1).replace(/\D/g, "");
+      return digits.length >= 9 ? "+" + digits : null;
+    }
+    cleaned = cleaned.replace(/\D/g, "");
+    if (cleaned.startsWith("00")) {
+      cleaned = cleaned.slice(2);
+      return cleaned.length >= 9 ? "+" + cleaned : null;
+    }
+    if (cleaned.startsWith("0")) {
+      cleaned = "41" + cleaned.slice(1);
+      return cleaned.length >= 9 ? "+" + cleaned : null;
+    }
+    if (cleaned.length >= 9) {
+      return "+41" + cleaned;
+    }
+    return null;
+  }
+
+  function buildMessageTemplate(): string {
+    if (!submission) return "";
+    const name = submission.seller_name || "";
+    const brand = submission.brand || "";
+    const model = submission.model || "";
+    const id = submission.id?.toString() || "";
+    const offer = indicativeOffer ? Number(indicativeOffer).toLocaleString() : "";
+    let key: string;
+    if (status === "offered") key = "admin.msg.offered";
+    else if (status === "trade_in") key = "admin.msg.tradeIn";
+    else if (status === "rejected") key = "admin.msg.notSelected";
+    else key = "admin.msg.processing";
+    return t(lang, key as any)
+      .replace("{name}", name)
+      .replace("{brand}", brand)
+      .replace("{model}", model)
+      .replace("{id}", id)
+      .replace("{offer}", offer);
+  }
+
+  function maybeResetMessage(newStatus: string) {
+    const now = Date.now();
+    if (now - msgEditedAt > 10000) {
+      setTimeout(() => setContactMsg(buildMessageTemplate()), 0);
+    }
+  }
 
   async function applyDecision(nextStatus: string) {
     const prevStatus = status;
@@ -59,6 +110,7 @@ export default function AdminDetail() {
     const prevNotes = internalNotes;
     setStatus(nextStatus as Status);
     setQuickStatus("saving");
+    maybeResetMessage(nextStatus);
     try {
       const body: { status: string; internal_notes: string | null; indicative_offer_chf: number | null } = {
         status: nextStatus,
@@ -128,6 +180,7 @@ export default function AdminDetail() {
         setStatus(data.status);
         setInternalNotes(data.internal_notes || "");
         setIndicativeOffer(data.indicative_offer_chf?.toString() || "");
+        setContactMsg("");
       } catch {
         setError(t(lang, "admin.networkError"));
       } finally {
@@ -602,6 +655,60 @@ ${t(lang, "admin.message.dossier")} ${pdfUrl}`;
                     />
                   </div>
                 )}
+
+                <div className="space-y-2 pt-2 border-t border-border">
+                  <h4 className="text-sm font-medium">{t(lang, "admin.contact.title")}</h4>
+                  <p className="text-xs text-muted-foreground">{t(lang, "admin.contact.hint")}</p>
+                  <textarea
+                    rows={5}
+                    value={contactMsg || buildMessageTemplate()}
+                    onChange={(e) => { setContactMsg(e.target.value); setMsgEditedAt(Date.now()); }}
+                    className="w-full px-3 py-2 border border-border rounded-md bg-background text-foreground resize-none text-sm"
+                    data-testid="textarea-contact-msg"
+                  />
+                  <div className="flex flex-wrap gap-2 items-center">
+                    {(() => {
+                      const phone = submission?.phone || "";
+                      const e164 = normalizePhoneToE164(phone);
+                      const msg = contactMsg || buildMessageTemplate();
+                      if (!e164) {
+                        return <span className="text-xs text-muted-foreground">{t(lang, "admin.contact.noPhone")}</span>;
+                      }
+                      const waUrl = `https://wa.me/${e164.slice(1)}?text=${encodeURIComponent(msg)}`;
+                      return (
+                        <Button size="sm" variant="outline" asChild data-testid="button-whatsapp">
+                          <a href={waUrl} target="_blank" rel="noreferrer">{t(lang, "admin.contact.whatsapp")}</a>
+                        </Button>
+                      );
+                    })()}
+                    {(() => {
+                      const email = submission?.email;
+                      const msg = contactMsg || buildMessageTemplate();
+                      if (!email) {
+                        return <span className="text-xs text-muted-foreground">{t(lang, "admin.contact.noEmail")}</span>;
+                      }
+                      const subject = encodeURIComponent(`AutoEvalSwiss – dossier #${submission?.id || ""}`);
+                      const body = encodeURIComponent(msg);
+                      return (
+                        <Button size="sm" variant="outline" asChild data-testid="button-email">
+                          <a href={`mailto:${email}?subject=${subject}&body=${body}`}>{t(lang, "admin.contact.email")}</a>
+                        </Button>
+                      );
+                    })()}
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      data-testid="button-copy-contact"
+                      onClick={() => {
+                        navigator.clipboard.writeText(contactMsg || buildMessageTemplate());
+                        setMsgCopied(true);
+                        setTimeout(() => setMsgCopied(false), 1500);
+                      }}
+                    >
+                      {msgCopied ? t(lang, "admin.contact.copied") : t(lang, "admin.contact.copy")}
+                    </Button>
+                  </div>
+                </div>
 
                 <div>
                   <label htmlFor="internalNotes" className="block text-sm font-medium mb-1">
