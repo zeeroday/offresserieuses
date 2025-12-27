@@ -1,0 +1,70 @@
+[COST MODE: ULTRA-LOW + DO-NOT-BREAK]
+Minimize tokens/compute. Preserve working prototype.
+
+HARD RULES:
+1) Touch ONLY listed files.
+2) No backend changes. No new dependencies.
+3) Keep existing pages/routes unchanged; only add new ones.
+4) Output ONLY full contents of changed files + REPORT (max 12 lines).
+
+GOAL:
+Add two public pages /faq and /contact with FR/EN/DE/IT content + correct Telegram invite link + QR display.
+
+FILES (only):
+- client/src/App.tsx
+- client/src/pages/faq.tsx (new)
+- client/src/pages/contact.tsx (new)
+- shared/i18n.ts
+
+TASKS:
+1) shared/i18n.ts:
+   Add FR/EN/DE/IT keys:
+   - nav.faq
+   - nav.contact
+   - faq.title
+   - faq.q1 / faq.a1   (How it works + response time)
+   - faq.q2 / faq.a2   (Privacy)
+   - faq.q3 / faq.a3   (AI estimate vs Expert 24h)
+   - faq.q4 / faq.a4   (Which photos to upload)
+   - contact.title
+   - contact.subtitle
+   - contact.emailLabel
+   - contact.phoneLabel
+   - contact.telegramLabel
+   Also store the values used on contact:
+   - email: ted@automobile.ch
+   - phone: +41 76 753 92 00
+   - telegramInvite: https://t.me/+ZMjLALoIByczMjM0
+
+2) client/src/pages/faq.tsx:
+   - Read lang from URL (?lang=)
+   - Render title + 4 Q/A blocks using t(lang,...)
+   - Keep layout minimal (no icon imports)
+
+3) client/src/pages/contact.tsx:
+   - Read lang from URL (?lang=)
+   - Render title/subtitle
+   - Render:
+     - Email as mailto link
+     - Phone as tel link
+     - Telegram as external link (target=_blank, rel=noopener)
+   - Add QR image block under Telegram:
+     - <img src="/telegram-qr.png" alt="Telegram QR" loading="lazy" className="w-40 h-40 object-contain" />
+     - Simple helper line under (can stay FR only if you want ultra-low)
+
+4) client/src/App.tsx:
+   - Add routes for /faq and /contact
+   - Do not modify existing routes.
+
+ACCEPTANCE TEST:
+- Visit /faq?lang=fr and /contact?lang=de → correct language.
+- Telegram link opens https://t.me/+ZMjLALoIByczMjM0
+- QR image shows (if you uploaded telegram-qr.png).
+
+REPORT:
+REPORT
+- Step: PUBLIC-PAGES/2
+- Goal: Add /faq + /contact with Telegram link + QR
+- Files changed:
+- Verify:
+- Remaining: Step 2/2 (add nav links)
