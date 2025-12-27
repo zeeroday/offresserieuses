@@ -23,6 +23,7 @@ export default function Admin() {
   const [loggedIn, setLoggedIn] = useState(false);
   const [submissions, setSubmissions] = useState<Submission[]>([]);
   const [listLoading, setListLoading] = useState(false);
+  const [filterExpert, setFilterExpert] = useState(false);
 
   const fetchSubmissions = useCallback(async () => {
     setListLoading(true);
@@ -142,52 +143,68 @@ export default function Admin() {
                 >
                   {t(lang, "admin.logout")}
                 </button>
+                <label className="flex items-center gap-1 text-sm cursor-pointer ml-2">
+                  <input
+                    type="checkbox"
+                    checked={filterExpert}
+                    onChange={(e) => setFilterExpert(e.target.checked)}
+                    data-testid="checkbox-filter-expert"
+                  />
+                  {t(lang, "admin.list.filterExpert")}
+                </label>
               </div>
 
-              {submissions.length === 0 ? (
-                <p className="text-muted-foreground" data-testid="text-no-submissions">
-                  {t(lang, "admin.noSubmissions")}
-                </p>
-              ) : (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-sm border border-border" data-testid="table-submissions">
-                    <thead className="bg-muted">
-                      <tr>
-                        <th className="px-2 py-2 text-left border-b border-border">{t(lang, "admin.table.date")}</th>
-                        <th className="px-2 py-2 text-left border-b border-border">{t(lang, "admin.table.status")}</th>
-                        <th className="px-2 py-2 text-left border-b border-border">{t(lang, "admin.table.canton")}</th>
-                        <th className="px-2 py-2 text-left border-b border-border">{t(lang, "admin.table.vehicle")}</th>
-                        <th className="px-2 py-2 text-left border-b border-border">{t(lang, "admin.table.year")}</th>
-                        <th className="px-2 py-2 text-left border-b border-border">{t(lang, "admin.table.mileage")}</th>
-                        <th className="px-2 py-2 text-left border-b border-border">{t(lang, "admin.table.seller")}</th>
-                        <th className="px-2 py-2 text-left border-b border-border"></th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {submissions.map((sub) => (
-                        <tr key={sub.id} className="border-b border-border" data-testid={`row-submission-${sub.id}`}>
-                          <td className="px-2 py-2">{formatDate(sub.created_at)}</td>
-                          <td className="px-2 py-2">{translateStatus(sub.status)}</td>
-                          <td className="px-2 py-2">{sub.canton}</td>
-                          <td className="px-2 py-2">{sub.brand} {sub.model}</td>
-                          <td className="px-2 py-2">{sub.year}</td>
-                          <td className="px-2 py-2">{sub.mileage.toLocaleString()} km</td>
-                          <td className="px-2 py-2">{sub.seller_name}</td>
-                          <td className="px-2 py-2">
-                            <Link
-                              href={`/admin/${sub.id}?lang=${lang}`}
-                              className="text-primary underline"
-                              data-testid={`link-open-${sub.id}`}
-                            >
-                              {t(lang, "admin.open")}
-                            </Link>
-                          </td>
+              {(() => {
+                const filtered = filterExpert ? submissions.filter((s) => s.expert_requested) : submissions;
+                return filtered.length === 0 ? (
+                  <p className="text-muted-foreground" data-testid="text-no-submissions">
+                    {t(lang, "admin.noSubmissions")}
+                  </p>
+                ) : (
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-sm border border-border" data-testid="table-submissions">
+                      <thead className="bg-muted">
+                        <tr>
+                          <th className="px-2 py-2 text-left border-b border-border">{t(lang, "admin.table.date")}</th>
+                          <th className="px-2 py-2 text-left border-b border-border">{t(lang, "admin.table.status")}</th>
+                          <th className="px-2 py-2 text-left border-b border-border">{t(lang, "admin.table.canton")}</th>
+                          <th className="px-2 py-2 text-left border-b border-border">{t(lang, "admin.table.vehicle")}</th>
+                          <th className="px-2 py-2 text-left border-b border-border">{t(lang, "admin.table.year")}</th>
+                          <th className="px-2 py-2 text-left border-b border-border">{t(lang, "admin.table.mileage")}</th>
+                          <th className="px-2 py-2 text-left border-b border-border">{t(lang, "admin.table.seller")}</th>
+                          <th className="px-2 py-2 text-left border-b border-border">{t(lang, "admin.list.urgency")}</th>
+                          <th className="px-2 py-2 text-left border-b border-border">{t(lang, "admin.list.expert")}</th>
+                          <th className="px-2 py-2 text-left border-b border-border"></th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
+                      </thead>
+                      <tbody>
+                        {filtered.map((sub) => (
+                          <tr key={sub.id} className="border-b border-border" data-testid={`row-submission-${sub.id}`}>
+                            <td className="px-2 py-2">{formatDate(sub.created_at)}</td>
+                            <td className="px-2 py-2">{translateStatus(sub.status)}</td>
+                            <td className="px-2 py-2">{sub.canton}</td>
+                            <td className="px-2 py-2">{sub.brand} {sub.model}</td>
+                            <td className="px-2 py-2">{sub.year}</td>
+                            <td className="px-2 py-2">{sub.mileage.toLocaleString()} km</td>
+                            <td className="px-2 py-2">{sub.seller_name}</td>
+                            <td className="px-2 py-2 text-xs">{sub.urgency_to_sell || "-"}</td>
+                            <td className="px-2 py-2 text-xs">{sub.expert_requested ? "Yes" : "-"}</td>
+                            <td className="px-2 py-2">
+                              <Link
+                                href={`/admin/${sub.id}?lang=${lang}`}
+                                className="text-primary underline"
+                                data-testid={`link-open-${sub.id}`}
+                              >
+                                {t(lang, "admin.open")}
+                              </Link>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                );
+              })()}
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4 max-w-md">
