@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import { existsSync, mkdirSync, createReadStream } from "fs";
 import { resolve, normalize } from "path";
 import multer from "multer";
+import archiver from "archiver";
 import { storage } from "./storage";
 import { createSubmission, listSubmissions, getSubmission, updateSubmission, addFiles } from "./storage/store";
 import { checkPassword, setAdminCookie, clearAdminCookie, requireAdmin } from "./adminAuth";
@@ -224,6 +225,47 @@ export async function registerRoutes(
     } catch {
       return res.status(500).json({ error: "pdf_generation_failed" });
     }
+  });
+
+  // Admin download all photos as ZIP
+  app.get("/api/admin/submissions/:id/photos.zip", (req, res) => {
+    if (!requireAdmin(req, res)) return;
+
+    const submission = getSubmission(req.params.id);
+    if (!submission) {
+      return res.status(404).json({ error: "not_found" });
+    }
+
+    const imageMimes = ["image/jpeg", "image/png", "image/webp"];
+    const imageKinds: FileKind[] = ["registration_photo", "vehicle_photo"];
+
+    const imageFiles = (submission.files || []).filter(
+      (f) => imageMimes.includes(f.mime) && imageKinds.includes(f.kind)
+    );
+
+    if (imageFiles.length === 0) {
+      return res.status(404).json({ error: "no_images" });
+    }
+
+    res.setHeader("Content-Type", "application/zip");
+    res.setHeader("Content-Disposition", `attachment; filename="AutoEvalSwiss_${submission.id}_photos.zip"`);
+
+    const archive = archiver("zip", { zlib: { level: 5 } });
+    archive.on("error", () => {
+      res.status(500).end();
+    });
+    archive.pipe(res);
+
+    const allowedBase = resolve(process.cwd(), "server", "storage", "uploads", req.params.id);
+
+    for (const file of imageFiles) {
+      const normalizedPath = normalize(resolve(file.path));
+      if (normalizedPath.startsWith(allowedBase) && existsSync(normalizedPath)) {
+        archive.file(normalizedPath, { name: file.name });
+      }
+    }
+
+    archive.finalize();
   });
 
   // Admin view/download uploaded file by fileId

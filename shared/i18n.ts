@@ -99,6 +99,7 @@ export const dict = {
     "admin.detail.goToLogin": "Aller à la connexion",
     "admin.detail.failedLoad": "Échec du chargement",
     "admin.detail.failedPdf": "Échec du téléchargement PDF",
+    "admin.detail.downloadPhotos": "Télécharger photos (ZIP)",
 
     "admin.files.title": "Fichiers joints",
     "admin.files.none": "Aucun fichier",
@@ -237,6 +238,7 @@ export const dict = {
     "admin.detail.goToLogin": "Go to login",
     "admin.detail.failedLoad": "Failed to load submission",
     "admin.detail.failedPdf": "Failed to download PDF",
+    "admin.detail.downloadPhotos": "Download photos (ZIP)",
 
     "admin.files.title": "Attached Files",
     "admin.files.none": "No files",
@@ -375,6 +377,7 @@ export const dict = {
     "admin.detail.goToLogin": "Zur Anmeldung",
     "admin.detail.failedLoad": "Laden fehlgeschlagen",
     "admin.detail.failedPdf": "PDF-Download fehlgeschlagen",
+    "admin.detail.downloadPhotos": "Fotos herunterladen (ZIP)",
 
     "admin.files.title": "Angehängte Dateien",
     "admin.files.none": "Keine Dateien",
@@ -513,6 +516,7 @@ export const dict = {
     "admin.detail.goToLogin": "Vai al login",
     "admin.detail.failedLoad": "Caricamento fallito",
     "admin.detail.failedPdf": "Download PDF fallito",
+    "admin.detail.downloadPhotos": "Scarica foto (ZIP)",
 
     "admin.files.title": "File allegati",
     "admin.files.none": "Nessun file",

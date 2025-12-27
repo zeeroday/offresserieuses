@@ -331,14 +331,25 @@ export default function AdminDetail() {
               {t(lang, "admin.detail.title")}
             </h1>
             {submission && !loading && !unauthorized && !notFound && (
-              <button
-                onClick={handleDownloadPdf}
-                disabled={downloading}
-                className="py-2 px-4 bg-secondary text-secondary-foreground rounded-md font-medium disabled:opacity-50"
-                data-testid="button-download-pdf"
-              >
-                {downloading ? t(lang, "admin.detail.downloading") : t(lang, "admin.detail.downloadPdf")}
-              </button>
+              <div className="flex items-center gap-2 flex-wrap">
+                <button
+                  onClick={handleDownloadPdf}
+                  disabled={downloading}
+                  className="py-2 px-4 bg-secondary text-secondary-foreground rounded-md font-medium disabled:opacity-50"
+                  data-testid="button-download-pdf"
+                >
+                  {downloading ? t(lang, "admin.detail.downloading") : t(lang, "admin.detail.downloadPdf")}
+                </button>
+                <a
+                  href={`/api/admin/submissions/${id}/photos.zip`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="py-2 px-4 bg-muted text-foreground rounded-md font-medium inline-block"
+                  data-testid="button-download-photos-zip"
+                >
+                  {t(lang, "admin.detail.downloadPhotos")}
+                </a>
+              </div>
             )}
           </div>
 
