@@ -1,10 +1,14 @@
-import { useSearch } from "wouter";
-import { t, getLangFromSearch } from "@shared/i18n";
+import { t } from "@shared/i18n";
 import TopBar from "@/components/TopBar";
 
+function getLang(): "fr" | "en" | "de" | "it" {
+  const p = new URLSearchParams(window.location.search);
+  const raw = (p.get("lang") || "fr").toLowerCase();
+  return (raw === "en" || raw === "de" || raw === "it" || raw === "fr") ? (raw as any) : "fr";
+}
+
 export default function Contact() {
-  const search = useSearch();
-  const lang = getLangFromSearch(search);
+  const lang = getLang();
 
   const email = "ted@automobile.ch";
   const phone = "+41 76 753 92 00";
