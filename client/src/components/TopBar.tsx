@@ -101,13 +101,6 @@ export default function TopBar({ variant, lang: initialLang = "fr" }: TopBarProp
         </div>
       </div>
 
-      {/* Row B: Brand row */}
-      <div className="text-center py-3">
-        <Link href={`/?lang=${lang}`}>
-          <img src={logoImg} alt="AutoEvalSwiss" className="h-8 mx-auto cursor-pointer" data-testid="img-topbar-logo" />
-        </Link>
-      </div>
-
       {/* Row C: Operator line */}
       <div className="bg-muted/50 text-center py-1 border-t border-border">
         <span className="text-xs text-muted-foreground" data-testid="text-topbar-operator">
