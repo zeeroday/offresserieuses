@@ -3,7 +3,7 @@ import TopBar from "@/components/TopBar";
 import { Badge } from "@/components/ui/badge";
 import { type Lang, defaultLang, LANGS, t } from "../../../shared/i18n";
 import { Check } from "lucide-react";
-import logoImg from "@/assets/logo_ted_2.png";
+import logoImg from "@/assets/ted_logo_2.png";
 
 export default function About() {
   const search = useSearch();

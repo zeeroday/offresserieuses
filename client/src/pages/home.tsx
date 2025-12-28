@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import TopBar from "@/components/TopBar";
 import { type Lang, defaultLang, LANGS, t } from "../../../shared/i18n";
-import logoImg from "@/assets/logo_ted_2.png";
+import logoImg from "@/assets/ted_logo_2.png";
 import { Check } from "lucide-react";
 
 export default function Home() {
